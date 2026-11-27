@@ -1,2 +1,0 @@
-# bloxmax
-sait asli
