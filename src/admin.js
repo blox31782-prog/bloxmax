@@ -12,15 +12,30 @@
   let activeTab = 'orders';
   let activeTicketId = null;
 
+  let otpSent = false;
+  let otpEmail = '';
   $('send').onclick = async function () {
-    const email = $('email').value.trim(), password = $('password').value;
-    if (!email || !password) return msg('ایمیل و رمز عبور را وارد کن.', true);
+    const email = $('email').value.trim().toLowerCase();
     $('send').disabled = true;
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      currentUser = data.user;
-      await authorizeAndOpen();
+      if (!otpSent) {
+        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
+        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+        if (error) throw error;
+        otpSent = true;
+        otpEmail = email;
+        $('email').disabled = true;
+        $('otp').hidden = false;
+        $('send').textContent = 'تأیید کد و ورود';
+        msg('کد ۶ رقمی به ایمیل مدیر ارسال شد. پوشه هرزنامه را هم بررسی کن.');
+      } else {
+        const token = $('otp').value.trim();
+        if (!/^\\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
+        const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
+        if (error) throw error;
+        currentUser = data.user;
+        await authorizeAndOpen();
+      }
     } catch (e) { msg(e.message || 'ورود ناموفق بود.', true); }
     finally { $('send').disabled = false; }
   };
