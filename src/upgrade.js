@@ -49,7 +49,7 @@
       '<button class="bm-btn" id="bm-submit-order">ثبت سفارش و ارسال رسید</button><p class="bm-note" id="bm-order-note"></p></div></div>' +
     '<div class="bm-modal" id="bm-account"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-account">×</button><div class="bm-tag">MY ACCOUNT</div><h2>حساب کاربری و سفارش‌ها</h2>' +
-      '<p id="bm-account-email"></p><div id="bm-order-history">در حال دریافت سفارش‌ها…</div>' +
+      '<p id="bm-account-email"></p><h3>سفارش‌های من</h3><div id="bm-order-history">در حال دریافت سفارش‌ها…</div><hr><h3>پشتیبانی</h3><form id="bm-ticket-form"><label>موضوع درخواست</label><input id="bm-ticket-subject" maxlength="160" required placeholder="موضوع درخواست"><label>پیام</label><textarea id="bm-ticket-body" rows="3" maxlength="2000" required placeholder="متن درخواست"></textarea><button class="bm-btn" type="submit">ارسال درخواست پشتیبانی</button></form><div id="bm-ticket-history"></div>' +
       '<button class="bm-btn" id="bm-logout">خروج از حساب</button></div></div>'
   );
 
@@ -266,6 +266,7 @@
     $('bm-account-email').textContent = user.email || '';
     $('bm-order-history').textContent = 'در حال دریافت سفارش‌ها…';
     open('bm-account');
+    loadCustomerTickets(user.id);
     const result = await sb.from('orders').select('id,items,total_amount,status,created_at,receipt_path').eq('customer_id', user.id).order('created_at', { ascending: false }).limit(30);
     if (result.error) {
       $('bm-order-history').textContent = 'دریافت سفارش‌ها ناموفق بود: ' + result.error.message;
@@ -280,6 +281,52 @@
         escapeHtml(statusNames[o.status] || o.status) + ' · ' + new Date(o.created_at).toLocaleDateString('fa-IR') + '</small></div>';
     }).join('') : 'هنوز سفارشی ثبت نکرده‌ای.';
   }
+  async function loadCustomerTickets(userId) {
+    const target = $('bm-ticket-history');
+    target.textContent = 'در حال دریافت درخواست‌ها…';
+    const result = await sb.from('tickets').select('id,subject,status,created_at').eq('customer_id', userId).order('created_at', {ascending:false}).limit(20);
+    if (result.error) { target.textContent = 'دریافت درخواست‌ها ناموفق بود: ' + result.error.message; return; }
+    const tickets = result.data || [];
+    if (!tickets.length) { target.textContent = 'درخواستی ثبت نکرده‌ای.'; return; }
+    const ids = tickets.map(function (t) { return t.id; });
+    const messagesResult = await sb.from('ticket_messages').select('ticket_id,sender_id,body,created_at').in('ticket_id', ids).order('created_at', {ascending:true});
+    const messages = messagesResult.data || [];
+    const statuses = {open:'باز',in_progress:'در حال پیگیری',closed:'بسته'};
+    target.innerHTML = tickets.map(function (t) {
+      const thread = messages.filter(function (m) { return m.ticket_id === t.id; }).map(function (m) {
+        return '<p><b>' + (m.sender_id === userId ? 'شما' : 'پشتیبانی') + ':</b> ' + escapeHtml(m.body) + '</p>';
+      }).join('');
+      return '<div class="bm-order"><b>' + escapeHtml(t.subject) + '</b> · ' + escapeHtml(statuses[t.status] || t.status) + '<div>' + thread + '</div><button class="bm-ghost" data-ticket-reply="' + escapeHtml(t.id) + '">پاسخ به درخواست</button><div id="bm-ticket-reply-' + escapeHtml(t.id) + '" hidden><textarea rows="2" maxlength="2000" placeholder="پیام شما"></textarea><button class="bm-btn" data-ticket-send="' + escapeHtml(t.id) + '">ارسال پیام</button></div></div>';
+    }).join('');
+    target.querySelectorAll('[data-ticket-reply]').forEach(function (b) {
+      b.onclick = function () { const el = $('bm-ticket-reply-' + b.dataset.ticketReply); el.hidden = !el.hidden; };
+    });
+    target.querySelectorAll('[data-ticket-send]').forEach(function (b) {
+      b.onclick = async function () {
+        const id = b.dataset.ticketSend, area = $('bm-ticket-reply-' + id).querySelector('textarea'), body = area.value.trim();
+        if (!body) return;
+        b.disabled = true;
+        const sent = await sb.from('ticket_messages').insert({ticket_id:id,sender_id:userId,body:body});
+        b.disabled = false;
+        if (sent.error) toastSafe(sent.error.message); else { toastSafe('پیام ارسال شد.'); await loadCustomerTickets(userId); }
+      };
+    });
+  }
+  $('bm-ticket-form').onsubmit = async function (e) {
+    e.preventDefault();
+    const subject = $('bm-ticket-subject').value.trim(), body = $('bm-ticket-body').value.trim();
+    if (!subject || !body) return;
+    const userResult = await sb.auth.getUser();
+    if (userResult.error || !userResult.data.user) return toastSafe('برای ارسال درخواست وارد حساب شو.');
+    const user = userResult.data.user;
+    const created = await sb.from('tickets').insert({customer_id:user.id,subject:subject}).select('id').single();
+    if (created.error) return toastSafe(created.error.message);
+    const sent = await sb.from('ticket_messages').insert({ticket_id:created.data.id,sender_id:user.id,body:body});
+    if (sent.error) return toastSafe('درخواست ساخته شد اما پیام ارسال نشد: ' + sent.error.message);
+    $('bm-ticket-form').reset();
+    toastSafe('درخواست پشتیبانی ثبت شد.');
+    await loadCustomerTickets(user.id);
+  };
   const accountButton = document.createElement('button');
   accountButton.className = 'cartbtn';
   accountButton.textContent = 'حساب کاربری';
