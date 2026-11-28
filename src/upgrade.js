@@ -35,8 +35,8 @@
       '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXYMAX ACCOUNT</div>' +
       '<h2 id="bm-auth-title">ورود به حساب کاربری</h2><p>برای خرید و پیگیری سفارش وارد حساب خود شوید.</p>' +
       '<div id="bm-auth-fields"><label>ایمیل</label><input id="bm-email" type="email" autocomplete="email" placeholder="name@example.com">' +
-      '<label>رمز عبور</label><input id="bm-password" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر"></div>' +
-      '<button class="bm-btn" id="bm-auth-submit">ورود</button><button class="bm-ghost" id="bm-auth-switch">حساب نداری؟ ثبت‌نام کن</button>' +
+      '<div id="bm-otp-wrap" hidden><label>کد ۶ رقمی ارسال‌شده به ایمیل</label><input id="bm-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ورود"></div></div>' +
+      '<button class="bm-btn" id="bm-auth-submit">ارسال کد ورود</button><button class="bm-ghost" id="bm-auth-resend" hidden>ارسال دوباره کد</button><button class="bm-ghost" id="bm-auth-switch">حساب نداری؟ ثبت‌نام کن</button>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
@@ -63,48 +63,63 @@
     if (typeof window.toast === 'function') window.toast(message);
     else alert(message);
   }
+  let otpSent = false;
+  let otpEmail = '';
   function showAuth(nextMode) {
     mode = nextMode || 'login';
+    otpSent = false;
+    otpEmail = '';
     $('bm-auth-title').textContent = mode === 'signup' ? 'ساخت حساب کاربری' : 'ورود به حساب کاربری';
-    $('bm-auth-submit').textContent = mode === 'signup' ? 'ثبت‌نام' : 'ورود';
+    $('bm-auth-submit').textContent = 'ارسال کد ورود';
     $('bm-auth-switch').textContent = mode === 'signup' ? 'قبلاً حساب ساخته‌ای؟ وارد شو' : 'حساب نداری؟ ثبت‌نام کن';
-    $('bm-password').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
+    $('bm-otp-wrap').hidden = true;
+    $('bm-auth-resend').hidden = true;
+    $('bm-otp').value = '';
+    $('bm-email').disabled = false;
     say('bm-auth-note', '');
     open('bm-auth');
   }
   $('bm-auth-switch').onclick = function () { showAuth(mode === 'login' ? 'signup' : 'login'); };
-  $('bm-auth-submit').onclick = async function () {
-    const email = $('bm-email').value.trim();
-    const password = $('bm-password').value;
-    if (!email || !password) return say('bm-auth-note', 'ایمیل و رمز عبور را وارد کن.', true);
-    if (password.length < 8) return say('bm-auth-note', 'رمز عبور باید حداقل ۸ کاراکتر باشد.', true);
+  async function sendEmailOtp() {
+    const email = $('bm-email').value.trim().toLowerCase();
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
     try {
-      if (mode === 'signup') {
-        const result = await sb.auth.signUp({
-          email: email,
-          password: password,
-          options: { emailRedirectTo: location.origin + location.pathname }
-        });
-        if (result.error) throw result.error;
-        if (!result.data.session) {
-          say('bm-auth-note', 'حساب ساخته شد. ایمیل تأیید Supabase را باز کن؛ سپس از همین‌جا وارد شو.');
-          return;
-        }
-        session = result.data.session;
-      } else {
-        const result = await sb.auth.signInWithPassword({ email: email, password: password });
-        if (result.error) throw result.error;
-        session = result.data.session;
-      }
+      const result = await sb.auth.signInWithOtp({
+        email: email,
+        options: { shouldCreateUser: mode === 'signup' }
+      });
+      if (result.error) throw result.error;
+      otpSent = true;
+      otpEmail = email;
+      $('bm-email').disabled = true;
+      $('bm-otp-wrap').hidden = false;
+      $('bm-auth-resend').hidden = false;
+      $('bm-auth-submit').textContent = 'تأیید کد و ورود';
+      $('bm-otp').focus();
+      say('bm-auth-note', 'کد ۶ رقمی به ایمیل ' + email + ' ارسال شد. پوشه هرزنامه را هم بررسی کن.');
+    } catch (e) {
+      say('bm-auth-note', e.message || 'ارسال کد ناموفق بود.', true);
+    } finally { button.disabled = false; }
+  }
+  $('bm-auth-resend').onclick = sendEmailOtp;
+  $('bm-auth-submit').onclick = async function () {
+    if (!otpSent) return sendEmailOtp();
+    const token = $('bm-otp').value.trim();
+    if (!/^\\d{6}$/.test(token)) return say('bm-auth-note', 'کد باید دقیقاً ۶ رقم باشد.', true);
+    const button = $('bm-auth-submit');
+    button.disabled = true;
+    try {
+      const result = await sb.auth.verifyOtp({ email: otpEmail, token: token, type: 'email' });
+      if (result.error) throw result.error;
+      session = result.data.session;
+      if (!session) throw new Error('ورود کامل نشد؛ دوباره کد بگیر.');
       close('bm-auth');
       await afterLogin();
     } catch (e) {
-      say('bm-auth-note', e.message || 'ورود یا ثبت‌نام ناموفق بود.', true);
-    } finally {
-      button.disabled = false;
-    }
+      say('bm-auth-note', e.message || 'کد نامعتبر یا منقضی شده است.', true);
+    } finally { button.disabled = false; }
   };
 
   async function loadSettings() {
