@@ -1,8 +1,146 @@
-const C=window.BLOXYMAX_CONFIG,$=id=>document.getElementById(id);let sb,session;
-function msg(t){$('msg').textContent=t}
-if(C&&!C.demoMode&&!C.supabaseUrl.includes('YOUR-PROJECT')&&!C.supabaseAnonKey.includes('YOUR_'))sb=supabase.createClient(C.supabaseUrl,C.supabaseAnonKey);
-$('send').onclick=async()=>{if(!sb)return msg('ابتدا آدرس پروژه و کلید عمومی را در src/config.js وارد کن.');const email=$('email').value.trim();if(!email)return msg('ایمیل را وارد کن.');const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});msg(error?error.message:'کد ورود ارسال شد؛ ایمیلت را بررسی کن.');if(!error){$('code').hidden=false;$('verify').hidden=false}};
-$('verify').onclick=async()=>{const {data,error}=await sb.auth.verifyOtp({email:$('email').value.trim(),token:$('code').value.trim(),type:'email'});if(error)return msg(error.message);session=data.session;const {data:p,error:e}=await sb.from('profiles').select('role,active').eq('id',session.user.id).single();if(e||!p?.active||p.role!=='owner'){await sb.auth.signOut();return msg('این حساب مدیر اصلی مجاز نیست.')} $('login').hidden=true;$('app').hidden=false;await load();subscribe()};
-async function load(){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false});if(error)return;const rows=data||[];$('newCount').textContent=rows.filter(x=>x.status==='awaiting_review'||x.status==='new').length;$('allCount').textContent=rows.length;$('orders').innerHTML=rows.map(o=>`<tr><td>${o.id}</td><td>${o.customer_email||''}<br>${o.roblox_username||''}</td><td>${(o.items||[]).map(x=>`${x.product_name} × ${x.quantity}`).join('<br>')}</td><td>${Number(o.total_amount).toLocaleString('fa-IR')} تومان</td><td><select data-status="${o.id}"><option value="awaiting_review" ${o.status==='awaiting_review'?'selected':''}>در انتظار بررسی</option><option value="in_progress" ${o.status==='in_progress'?'selected':''}>در حال انجام</option><option value="completed" ${o.status==='completed'?'selected':''}>تکمیل‌شده</option><option value="rejected" ${o.status==='rejected'?'selected':''}>ردشده</option></select></td><td>${o.receipt_path?`<button data-receipt="${o.receipt_path}">نمایش رسید</button>`:'—'}</td><td><button data-done="${o.id}">ذخیره وضعیت</button></td></tr>`).join('');document.querySelectorAll('[data-done]').forEach(b=>b.onclick=async()=>{const id=b.dataset.done,status=document.querySelector(`[data-status="${id}"]`).value;const {error}=await sb.from('orders').update({status}).eq('id',id);if(error)alert(error.message);else{await load();alert('وضعیت ذخیره شد')}});document.querySelectorAll('[data-receipt]').forEach(b=>b.onclick=async()=>{const {data,error}=await sb.storage.from('payment-receipts').createSignedUrl(b.dataset.receipt,60);if(error)alert(error.message);else window.open(data.signedUrl,'_blank','noopener')})}
-function subscribe(){sb.channel('admin-orders').on('postgres_changes',{event:'*',schema:'public',table:'orders'},load).subscribe()}
-$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+/* BLOXYMAX owner console. Access is enforced by Supabase Auth + profiles RLS. */
+(function () {
+  'use strict';
+  const C = window.BLOXYMAX_CONFIG || {};
+  const $ = (id) => document.getElementById(id);
+  const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money = (n) => Number(n || 0).toLocaleString('fa-IR') + ' تومان';
+  const msg = (t, bad) => { $('msg').textContent = t || ''; $('msg').style.color = bad ? '#ff8b9b' : '#80e0b3'; };
+  if (!window.supabase || !C.supabaseUrl || !C.supabaseAnonKey) { msg('تنظیمات اتصال Supabase پیدا نشد.', true); return; }
+  const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  let currentUser = null;
+  let activeTab = 'orders';
+
+  $('send').onclick = async function () {
+    const email = $('email').value.trim();
+    if (!email) return msg('ایمیل مدیر را وارد کن.', true);
+    $('send').disabled = true;
+    try {
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser:false, emailRedirectTo:location.href.split('?')[0] } });
+      if (error) throw error;
+      $('code').hidden = false; $('verify').hidden = false;
+      msg('کد ورود به ایمیل ارسال شد. اگر ایمیل نرسید پوشه Spam را هم بررسی کن.');
+    } catch (e) { msg(e.message || 'ارسال کد ناموفق بود.', true); }
+    finally { $('send').disabled = false; }
+  };
+  $('verify').onclick = async function () {
+    const email = $('email').value.trim(), token = $('code').value.trim();
+    if (!email || !token) return msg('ایمیل و کد را وارد کن.', true);
+    $('verify').disabled = true;
+    try {
+      const { data, error } = await sb.auth.verifyOtp({ email, token, type:'email' });
+      if (error) throw error;
+      currentUser = data.user;
+      await authorizeAndOpen();
+    } catch (e) { msg(e.message || 'کد ورود معتبر نیست.', true); }
+    finally { $('verify').disabled = false; }
+  };
+
+  async function authorizeAndOpen() {
+    const { data, error } = await sb.from('profiles').select('role,active,display_name').eq('id', currentUser.id).single();
+    if (error || !data || !data.active || data.role !== 'owner') {
+      await sb.auth.signOut();
+      currentUser = null;
+      throw new Error('این حساب دسترسی مدیر اصلی ندارد. ابتدا حساب را در بخش مدیران به نقش owner ارتقا بده.');
+    }
+    $('login').hidden = true; $('app').hidden = false;
+    $('who').textContent = currentUser.email || data.display_name || 'مدیر';
+    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff()]);
+    subscribe();
+  }
+  async function loadOrders() {
+    const { data, error } = await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(300);
+    if (error) return msg('خطا در دریافت سفارش‌ها: ' + error.message, true);
+    const rows = data || [];
+    $('newCount').textContent = rows.filter(x => x.status === 'awaiting_review').length.toLocaleString('fa-IR');
+    $('allCount').textContent = rows.length.toLocaleString('fa-IR');
+    $('orders').innerHTML = rows.map(o => '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.customer_email)+'<br>'+esc(o.roblox_username)+'<br>'+esc(o.phone)+'</td><td>'+esc((o.items||[]).map(x=>x.product_name+' × '+x.quantity).join('، '))+'</td><td>'+money(o.total_amount)+'</td><td><select data-order-status="'+esc(o.id)+'"><option value="awaiting_review" '+(o.status==='awaiting_review'?'selected':'')+'>در انتظار بررسی</option><option value="in_progress" '+(o.status==='in_progress'?'selected':'')+'>در حال انجام</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>تکمیل‌شده</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>ردشده</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>لغوشده</option></select></td><td>'+(o.receipt_path?'<button data-receipt="'+esc(o.receipt_path)+'">نمایش رسید</button>':'—')+'</td><td><button data-save-order="'+esc(o.id)+'">ذخیره</button></td></tr>').join('') || '<tr><td colspan="7">هنوز سفارشی ثبت نشده است.</td></tr>';
+    document.querySelectorAll('[data-save-order]').forEach((b)=>b.onclick=async()=>{
+      const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
+      const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
+      if(error)msg(error.message,true);else{msg('وضعیت سفارش ذخیره شد.');await loadOrders();}
+    });
+    document.querySelectorAll('[data-receipt]').forEach((b)=>b.onclick=async()=>{
+      const {data,error}=await sb.storage.from('payment-receipts').createSignedUrl(b.dataset.receipt,120);
+      if(error)msg(error.message,true);else window.open(data.signedUrl,'_blank','noopener');
+    });
+  }
+  async function loadProducts() {
+    const {data,error}=await sb.from('products').select('*').order('id');
+    if(error)return msg('خطا در دریافت محصولات: '+error.message,true);
+    $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">حذف</button></td></tr>').join('') || '<tr><td colspan="6">محصولی ثبت نشده است.</td></tr>';
+    document.querySelectorAll('[data-p-save]').forEach(b=>b.onclick=async()=>{
+      const id=Number(b.dataset.pSave);
+      const payload={name:document.querySelector('[data-p-name="'+id+'"]').value.trim(),description:document.querySelector('[data-p-desc="'+id+'"]').value.trim(),price:Number(document.querySelector('[data-p-price="'+id+'"]').value),active:document.querySelector('[data-p-active="'+id+'"]').checked};
+      if(!payload.name||!Number.isSafeInteger(payload.price)||payload.price<0)return msg('نام و قیمت معتبر وارد کن.',true);
+      const {error}=await sb.from('products').update(payload).eq('id',id);
+      if(error)msg(error.message,true);else{msg('محصول ذخیره شد.');await loadProducts();}
+    });
+    document.querySelectorAll('[data-p-delete]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('محصول حذف شود؟ سفارش‌های قبلی دست‌نخورده می‌مانند.'))return;
+      const {error}=await sb.from('products').update({active:false}).eq('id',Number(b.dataset.pDelete));
+      if(error)msg(error.message,true);else{msg('محصول غیرفعال شد.');await loadProducts();}
+    });
+  }
+  $('product-form').onsubmit=async(e)=>{
+    e.preventDefault();
+    const name=$('p-name').value.trim(),description=$('p-desc').value.trim(),price=Number($('p-price').value);
+    if(!name||!Number.isSafeInteger(price)||price<0)return msg('نام و قیمت معتبر وارد کن.',true);
+    const {error}=await sb.from('products').insert({name,description,price,active:$('p-active').checked});
+    if(error)msg(error.message,true);else{$('product-form').reset();$('p-active').checked=true;msg('محصول جدید اضافه شد.');await loadProducts();}
+  };
+  async function loadTickets() {
+    const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300);
+    if(error)return msg('خطا در دریافت تیکت‌ها: '+error.message,true);
+    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-save="'+esc(t.id)+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
+    document.querySelectorAll('[data-ticket-save]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.ticketSave,status=document.querySelector('[data-ticket-status="'+CSS.escape(id)+'"]').value;
+      const {error}=await sb.from('tickets').update({status}).eq('id',id);
+      if(error)msg(error.message,true);else{msg('وضعیت تیکت ذخیره شد.');await loadTickets();}
+    });
+  }
+  async function loadSettings() {
+    const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
+    if(error)return msg('خطا در دریافت تنظیمات: '+error.message,true);
+    if(!data)return;
+    $('s-card').value=data.payment_card_number||'';
+    $('s-holder').value=data.payment_card_holder||'';
+    $('s-note').value=data.payment_note||'';
+    $('s-support').value=data.support_contact||'';
+  }
+  $('settings-form').onsubmit=async(e)=>{
+    e.preventDefault();
+    const {error}=await sb.from('store_settings').upsert({id:1,payment_card_number:$('s-card').value.trim(),payment_card_holder:$('s-holder').value.trim(),payment_note:$('s-note').value.trim(),support_contact:$('s-support').value.trim(),updated_at:new Date().toISOString()});
+    if(error)msg(error.message,true);else msg('تنظیمات فروشگاه ذخیره شد.');
+  };
+  async function loadStaff() {
+    const {data,error}=await sb.from('profiles').select('id,email,display_name,role,active').order('created_at',{ascending:true});
+    if(error)return msg('خطا در دریافت مدیران: '+error.message,true);
+    $('staff').innerHTML=(data||[]).map(p=>'<tr><td>'+esc(p.email)+'</td><td>'+esc(p.id)+'</td><td><select data-role="'+p.id+'"><option value="owner" '+(p.role==='owner'?'selected':'')+'>مالک</option><option value="support" '+(p.role==='support'?'selected':'')+'>پشتیبانی</option><option value="service" '+(p.role==='service'?'selected':'')+'>اجرا</option><option value="orders" '+(p.role==='orders'?'selected':'')+'>سفارش‌ها</option><option value="finance" '+(p.role==='finance'?'selected':'')+'>مالی</option></select></td><td><input type="checkbox" data-active="'+p.id+'" '+(p.active?'checked':'')+'></td><td><button data-staff-save="'+p.id+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">کاربری وجود ندارد.</td></tr>';
+    document.querySelectorAll('[data-staff-save]').forEach(b=>b.onclick=async()=>{
+      const id=b.dataset.staffSave;
+      if(id===currentUser.id && !document.querySelector('[data-role="'+id+'"]').value.includes('owner'))return msg('نقش مالک خودت را از این صفحه تغییر نده.',true);
+      const payload={role:document.querySelector('[data-role="'+id+'"]').value,active:document.querySelector('[data-active="'+id+'"]').checked};
+      const {error}=await sb.from('profiles').update(payload).eq('id',id);
+      if(error)msg(error.message,true);else{msg('دسترسی کاربر ذخیره شد.');await loadStaff();}
+    });
+  }
+  function showTab(tab) {
+    activeTab=tab;
+    document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+    document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tab);
+  }
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  function subscribe() {
+    sb.channel('bloxymax-admin-live')
+      .on('postgres_changes',{event:'*',schema:'public',table:'orders'},loadOrders)
+      .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},loadTickets)
+      .subscribe();
+  }
+  $('logout').onclick=async()=>{await sb.auth.signOut();location.reload();};
+  sb.auth.getSession().then(async({data})=>{
+    if(!data.session)return;
+    currentUser=data.session.user;
+    try{await authorizeAndOpen();}catch(e){msg(e.message,true);}
+  });
+})();
