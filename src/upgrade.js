@@ -132,10 +132,10 @@
     const result = await sb.auth.getUser();
     if (result.error || !result.data.user) throw new Error('نشست کاربری معتبر نیست؛ دوباره وارد شو.');
     session = (await sb.auth.getSession()).data.session;
-    if (pendingProduct != null && typeof window.cart !== 'undefined') {
+    if (pendingProduct != null && typeof cart !== 'undefined') {
       const id = String(pendingProduct);
-      window.cart[id] = (window.cart[id] || 0) + 1;
-      if (typeof window.draw === 'function') window.draw();
+      cart[id] = (cart[id] || 0) + 1;
+      if (typeof draw === 'function') draw();
       pendingProduct = null;
     }
     await loadSettings();
@@ -163,7 +163,7 @@
   }
   if ($('pay')) {
     $('pay').onclick = async function () {
-      if (!Object.keys(window.cart || {}).length) return toastSafe('سبد خرید خالی است');
+      if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
       if (!authRequired()) return;
       await loadSettings();
       paymentInfo();
@@ -183,11 +183,11 @@
       const userResult = await sb.auth.getUser();
       if (userResult.error || !userResult.data.user) throw new Error('لطفاً دوباره وارد حساب شو.');
       const user = userResult.data.user;
-      const cartObject = window.cart || {};
+      const cartObject = typeof cart !== 'undefined' ? cart : {};
       const ids = Object.keys(cartObject);
       if (!ids.length) throw new Error('سبد خرید خالی است.');
       const products = ids.map(function (id) {
-        const p = window.P && window.P.find(function (item) { return String(item.id) === String(id); });
+        const p = typeof P !== 'undefined' && P.find(function (item) { return String(item.id) === String(id); });
         if (!p) throw new Error('یکی از محصولات سبد خرید پیدا نشد.');
         return { product_id: String(p.id), product_name: p.n, quantity: Number(cartObject[id]), unit_price: Number(p.pr) };
       });
@@ -213,8 +213,8 @@
         await sb.storage.from('payment-receipts').remove([path]);
         throw insert.error;
       }
-      window.cart = {};
-      if (typeof window.draw === 'function') window.draw();
+      cart = {};
+      if (typeof draw === 'function') draw();
       $('bm-receipt').value = '';
       close('bm-checkout');
       toastSafe('سفارش ثبت شد؛ از بخش حساب کاربری وضعیت آن را پیگیری کن.');
