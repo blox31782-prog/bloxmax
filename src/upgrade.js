@@ -201,6 +201,9 @@
       if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
       if (!authRequired()) return;
       await loadSettings();
+      if (!settings || !settings.payment_card_number || !settings.payment_card_holder) {
+        return toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+      }
       paymentInfo();
       open('bm-checkout');
     };
