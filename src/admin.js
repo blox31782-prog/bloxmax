@@ -10,6 +10,7 @@
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   let currentUser = null;
   let activeTab = 'orders';
+  let activeTicketId = null;
 
   $('send').onclick = async function () {
     const email = $('email').value.trim(), password = $('password').value;
@@ -81,12 +82,31 @@
     const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300);
     if(error)return msg('خطا در دریافت تیکت‌ها: '+error.message,true);
     $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-save="'+esc(t.id)+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
+    document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
     document.querySelectorAll('[data-ticket-save]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.ticketSave,status=document.querySelector('[data-ticket-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('tickets').update({status}).eq('id',id);
       if(error)msg(error.message,true);else{msg('وضعیت تیکت ذخیره شد.');await loadTickets();}
     });
   }
+  async function loadTicketThread(id) {
+    activeTicketId = id;
+    $('ticket-thread').hidden = false;
+    $('ticket-thread-title').textContent = 'گفت‌وگوی درخواست ' + id;
+    $('ticket-thread-messages').textContent = 'در حال دریافت پیام‌ها…';
+    const {data,error}=await sb.from('ticket_messages').select('sender_id,body,created_at').eq('ticket_id',id).order('created_at',{ascending:true});
+    if(error){$('ticket-thread-messages').textContent=error.message;return;}
+    $('ticket-thread-messages').innerHTML=(data||[]).map(m=>'<article><b>'+(m.sender_id===currentUser.id?'مدیر':'مشتری')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString('fa-IR')+'</small></article>').join('')||'هنوز پیامی ثبت نشده است.';
+    $('ticket-thread').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }
+  $('ticket-send').onclick=async()=>{
+    if(!activeTicketId)return;
+    const body=$('ticket-reply').value.trim();if(!body)return;
+    $('ticket-send').disabled=true;
+    const {error}=await sb.from('ticket_messages').insert({ticket_id:activeTicketId,sender_id:currentUser.id,body});
+    $('ticket-send').disabled=false;
+    if(error)msg(error.message,true);else{$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
+  };
   async function loadSettings() {
     const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
     if(error)return msg('خطا در دریافت تنظیمات: '+error.message,true);
