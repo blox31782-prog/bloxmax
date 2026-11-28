@@ -81,7 +81,7 @@
   async function loadTickets() {
     const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300);
     if(error)return msg('خطا در دریافت تیکت‌ها: '+error.message,true);
-    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-save="'+esc(t.id)+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
+    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
     document.querySelectorAll('[data-ticket-save]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.ticketSave,status=document.querySelector('[data-ticket-status="'+CSS.escape(id)+'"]').value;
