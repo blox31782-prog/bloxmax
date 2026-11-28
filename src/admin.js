@@ -11,6 +11,7 @@
   let currentUser = null;
   let activeTab = 'orders';
   let activeTicketId = null;
+  const OWNER_EMAIL = 'ffffmikail@gmail.com';
 
   let otpSent = false;
   let otpEmail = '';
@@ -19,7 +20,8 @@
     $('send').disabled = true;
     try {
       if (!otpSent) {
-        if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
+        if (email !== OWNER_EMAIL) throw new Error('ارسال کد فقط برای ایمیل مدیر اصلی مجاز است.');
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
         if (error) throw error;
         otpSent = true;
