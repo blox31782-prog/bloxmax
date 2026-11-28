@@ -111,6 +111,41 @@
     const result = await sb.from('store_settings').select('payment_card_number,payment_card_holder,payment_note,support_contact').eq('id', 1).maybeSingle();
     if (!result.error) settings = result.data;
   }
+  async function loadCatalog() {
+    if (typeof P === 'undefined') return;
+    const result = await sb.from('products').select('id,name,description,category,price,active,image_url').eq('active', true).order('id');
+    if (result.error || !result.data) return;
+    const activeIds = new Set();
+    const colors = { 'معمولی':'#6b7280', 'نادر':'#2f6bff', 'افسانه‌ای':'#e0a100' };
+    const placeholder = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="24" fill="#eee8ff"/><text x="80" y="100" text-anchor="middle" font-size="76">🍍</text></svg>');
+    result.data.forEach(function (row) {
+      activeIds.add(Number(row.id));
+      let item = P.find(function (p) { return Number(p.id) === Number(row.id); });
+      if (!item) {
+        item = { id:Number(row.id), n:row.name, en:row.name, c:row.category || 'معمولی', col:colors[row.category] || colors['معمولی'], pr:Number(row.price), old:0, im:placeholder };
+        P.push(item);
+      }
+      item.n = row.name;
+      item.pr = Number(row.price);
+      item.c = row.category || 'معمولی';
+      item.col = colors[item.c] || colors['معمولی'];
+      item.im = row.image_url && /^https:\/\//i.test(row.image_url) ? row.image_url : (item.im || placeholder);
+    });
+    P.splice(0, P.length, ...P.filter(function (p) { return activeIds.has(Number(p.id)); }));
+    const safeShow = function () {
+      const q = $('q').value.trim().toLowerCase();
+      const list = P.filter(function (p) { return (cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q)); });
+      const html = list.map(function (p) {
+        const image = (String(p.im).startsWith('https://') || String(p.im).startsWith('data:image/png;base64,') || String(p.im).startsWith('data:image/svg+xml')) ? p.im : placeholder;
+        return '<div class="p"><div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '"></div><h3>' + escapeHtml(p.n) + '</h3><small>' + escapeHtml(p.en || '') + '</small><span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span><div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div><button class="add" data-i="' + Number(p.id) + '">افزودن به سبد</button></div>';
+      }).join('');
+      $('g').innerHTML = html || '<div class="empty">محصولی برای نمایش وجود ندارد.</div>';
+    };
+    show = safeShow;
+    $('q').oninput = safeShow;
+    safeShow();
+    if (typeof draw === 'function') draw();
+  }
   function paymentInfo() {
     const el = $('bm-payment-info');
     if (!settings) {
@@ -138,7 +173,7 @@
       if (typeof draw === 'function') draw();
       pendingProduct = null;
     }
-    await loadSettings();
+    await Promise.all([loadSettings(), loadCatalog()]);
     if (typeof window.toast === 'function') window.toast('با موفقیت وارد شدی');
   }
   function authRequired() {
@@ -263,6 +298,6 @@
   });
   sb.auth.getSession().then(async function (result) {
     session = result.data.session;
-    if (session) await loadSettings();
+    if (session) await Promise.all([loadSettings(), loadCatalog()]); else loadCatalog();
   });
 })();
