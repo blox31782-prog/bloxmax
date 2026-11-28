@@ -7,5 +7,5 @@ window.BLOXYMAX_CONFIG = {
   turnstileSiteKey: 'YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY',
   currencyLabel: 'تومان',
   // فعلاً روشن می‌ماند تا Edge Functionها، RLS و منطق سفارش امن آزمایش شوند.
-  demoMode: true
+  demoMode: false
 };
