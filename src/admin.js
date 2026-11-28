@@ -19,7 +19,7 @@
     $('send').disabled = true;
     try {
       if (!otpSent) {
-        if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
+        if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
         const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
         if (error) throw error;
         otpSent = true;
@@ -30,7 +30,7 @@
         msg('کد ۶ رقمی به ایمیل مدیر ارسال شد. پوشه هرزنامه را هم بررسی کن.');
       } else {
         const token = $('otp').value.trim();
-        if (!/^\\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
+        if (!/^\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
         const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
         if (error) throw error;
         currentUser = data.user;
