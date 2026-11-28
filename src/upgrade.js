@@ -82,7 +82,7 @@
   $('bm-auth-switch').onclick = function () { showAuth(mode === 'login' ? 'signup' : 'login'); };
   async function sendEmailOtp() {
     const email = $('bm-email').value.trim().toLowerCase();
-    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
+    if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
     try {
@@ -107,7 +107,7 @@
   $('bm-auth-submit').onclick = async function () {
     if (!otpSent) return sendEmailOtp();
     const token = $('bm-otp').value.trim();
-    if (!/^\\d{6}$/.test(token)) return say('bm-auth-note', 'کد باید دقیقاً ۶ رقم باشد.', true);
+    if (!/^\d{6}$/.test(token)) return say('bm-auth-note', 'کد باید دقیقاً ۶ رقم باشد.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
     try {
