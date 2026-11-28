@@ -12,28 +12,16 @@
   let activeTab = 'orders';
 
   $('send').onclick = async function () {
-    const email = $('email').value.trim();
-    if (!email) return msg('ایمیل مدیر را وارد کن.', true);
+    const email = $('email').value.trim(), password = $('password').value;
+    if (!email || !password) return msg('ایمیل و رمز عبور را وارد کن.', true);
     $('send').disabled = true;
     try {
-      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser:false, emailRedirectTo:location.href.split('?')[0] } });
-      if (error) throw error;
-      $('code').hidden = false; $('verify').hidden = false;
-      msg('کد ورود به ایمیل ارسال شد. اگر ایمیل نرسید پوشه Spam را هم بررسی کن.');
-    } catch (e) { msg(e.message || 'ارسال کد ناموفق بود.', true); }
-    finally { $('send').disabled = false; }
-  };
-  $('verify').onclick = async function () {
-    const email = $('email').value.trim(), token = $('code').value.trim();
-    if (!email || !token) return msg('ایمیل و کد را وارد کن.', true);
-    $('verify').disabled = true;
-    try {
-      const { data, error } = await sb.auth.verifyOtp({ email, token, type:'email' });
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       currentUser = data.user;
       await authorizeAndOpen();
-    } catch (e) { msg(e.message || 'کد ورود معتبر نیست.', true); }
-    finally { $('verify').disabled = false; }
+    } catch (e) { msg(e.message || 'ورود ناموفق بود.', true); }
+    finally { $('send').disabled = false; }
   };
 
   async function authorizeAndOpen() {
