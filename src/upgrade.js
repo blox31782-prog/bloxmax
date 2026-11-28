@@ -341,7 +341,6 @@
 
   sb.auth.onAuthStateChange(function (event, newSession) {
     session = newSession;
-    if (event === 'SIGNED_IN' && newSession) afterLogin().catch(function (e) { console.error(e); });
   });
   sb.auth.getSession().then(async function (result) {
     session = result.data.session;
