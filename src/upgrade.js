@@ -109,6 +109,47 @@
     const result = await sb.from('store_settings').select('payment_card_number,payment_card_holder,payment_note,support_contact').eq('id', 1).maybeSingle();
     if (!result.error) settings = result.data;
   }
+  const productImageById = {
+    1:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Buddha_Fruit.png',
+    2:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dark_Fruit.png',
+    3:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Control_Fruit.png',
+    4:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blizzard_Fruit.png',
+    5:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Bomb_Fruit.png',
+    6:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Creation_Fruit.png',
+    7:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_West.png',
+    8:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_East.png',
+    9:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Kitsune_Fruit.png',
+    10:'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23e8f0ff%22/%3E%3Ctext x=%2280%22 y=%22108%22 text-anchor=%22middle%22 font-size=%2288%22%3E%F0%9F%A7%B2%3C/text%3E%3C/svg%3E',
+    11:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Tiger_Fruit.png',
+    12:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Yeti_Fruit.png',
+    13:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Lightning_Fruit.png',
+    14:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gas_Fruit.png',
+    15:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dough_Fruit.png',
+    16:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Pain_Fruit.png',
+    17:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/T-Rex_Fruit.png',
+    18:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gravity_Fruit.png',
+    19:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Mammoth_Fruit.png',
+    20:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spirit_Fruit.png',
+    21:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Shadow_Fruit.png',
+    22:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Portal_Fruit.png',
+    23:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Phoenix_Fruit.png',
+    24:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sound_Fruit.png',
+    25:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spider_Fruit.png',
+    26:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Love_Fruit.png',
+    27:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Magma_Fruit.png',
+    28:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Quake_Fruit.png',
+    29:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Diamond_Fruit.png',
+    30:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Light_Fruit.png',
+    31:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ghost_Fruit.png',
+    32:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Eagle_Fruit.png',
+    33:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rubber_Fruit.png',
+    34:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ice_Fruit.png',
+    35:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sand_Fruit.png',
+    36:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Flame_Fruit.png',
+    37:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spike_Fruit.png',
+    38:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Smoke_Fruit.png',
+    39:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spring_Fruit.png'
+  };
   async function loadCatalog() {
     if (typeof P === 'undefined') return;
     const result = await sb.from('products').select('id,name,description,category,price,active,image_url').eq('active', true).order('id');
@@ -127,7 +168,7 @@
       item.pr = Number(row.price);
       item.c = row.category || 'معمولی';
       item.col = colors[item.c] || colors['معمولی'];
-      item.im = row.image_url && /^https:\/\//i.test(row.image_url) ? row.image_url : (item.im || placeholder);
+      item.im = row.image_url && /^https:\/\//i.test(row.image_url) ? row.image_url : (productImageById[Number(row.id)] || item.im || placeholder);
     });
     P.splice(0, P.length, ...P.filter(function (p) { return activeIds.has(Number(p.id)); }));
     const safeShow = function () {
