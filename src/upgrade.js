@@ -34,9 +34,8 @@
     '<div class="bm-modal" id="bm-auth"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXYMAX ACCOUNT</div>' +
       '<h2 id="bm-auth-title">ورود به حساب کاربری</h2><p>برای خرید و پیگیری سفارش وارد حساب خود شوید.</p>' +
-      '<div id="bm-auth-fields"><label>ایمیل</label><input id="bm-email" type="email" autocomplete="email" placeholder="name@example.com">' +
-      '<div id="bm-otp-wrap" hidden><label>کد ۶ رقمی ارسال‌شده به ایمیل</label><input id="bm-otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ورود"></div></div>' +
-      '<button class="bm-btn" id="bm-auth-submit">ارسال کد ورود</button><button class="bm-ghost" id="bm-auth-resend" hidden>ارسال دوباره کد</button><button class="bm-ghost" id="bm-auth-switch">حساب نداری؟ ثبت‌نام کن</button>' +
+      '<div id="bm-auth-fields"><label>ایمیل</label><input id="bm-email" type="email" autocomplete="email" placeholder="name@example.com"></div>' +
+      '<button class="bm-btn" id="bm-auth-submit">ارسال لینک ورود به ایمیل</button><button class="bm-ghost" id="bm-auth-switch">حساب نداری؟ ثبت‌نام کن</button>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
@@ -63,62 +62,35 @@
     if (typeof window.toast === 'function') window.toast(message);
     else alert(message);
   }
-  let otpSent = false;
-  let otpEmail = '';
   function showAuth(nextMode) {
     mode = nextMode || 'login';
-    otpSent = false;
-    otpEmail = '';
     $('bm-auth-title').textContent = mode === 'signup' ? 'ساخت حساب کاربری' : 'ورود به حساب کاربری';
-    $('bm-auth-submit').textContent = 'ارسال کد ورود';
+    $('bm-auth-submit').textContent = 'ارسال لینک ورود به ایمیل';
     $('bm-auth-switch').textContent = mode === 'signup' ? 'قبلاً حساب ساخته‌ای؟ وارد شو' : 'حساب نداری؟ ثبت‌نام کن';
-    $('bm-otp-wrap').hidden = true;
-    $('bm-auth-resend').hidden = true;
-    $('bm-otp').value = '';
     $('bm-email').disabled = false;
     say('bm-auth-note', '');
     open('bm-auth');
   }
   $('bm-auth-switch').onclick = function () { showAuth(mode === 'login' ? 'signup' : 'login'); };
-  async function sendEmailOtp() {
+  $('bm-auth-submit').onclick = async function () {
     const email = $('bm-email').value.trim().toLowerCase();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
+    if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
     try {
+      const redirectTo = window.location.origin + window.location.pathname;
       const result = await sb.auth.signInWithOtp({
         email: email,
-        options: { shouldCreateUser: mode === 'signup' }
+        options: {
+          shouldCreateUser: mode === 'signup',
+          emailRedirectTo: redirectTo
+        }
       });
       if (result.error) throw result.error;
-      otpSent = true;
-      otpEmail = email;
       $('bm-email').disabled = true;
-      $('bm-otp-wrap').hidden = false;
-      $('bm-auth-resend').hidden = false;
-      $('bm-auth-submit').textContent = 'تأیید کد و ورود';
-      $('bm-otp').focus();
-      say('bm-auth-note', 'کد ۶ رقمی به ایمیل ' + email + ' ارسال شد. پوشه هرزنامه را هم بررسی کن.');
+      say('bm-auth-note', 'لینک ورود به ایمیل ' + email + ' ارسال شد. ایمیل را باز کن و روی دکمه «تأیید و ورود به حساب» بزن؛ خودکار وارد حساب می‌شوی.');
     } catch (e) {
-      say('bm-auth-note', e.message || 'ارسال کد ناموفق بود.', true);
-    } finally { button.disabled = false; }
-  }
-  $('bm-auth-resend').onclick = sendEmailOtp;
-  $('bm-auth-submit').onclick = async function () {
-    if (!otpSent) return sendEmailOtp();
-    const token = $('bm-otp').value.trim();
-    if (!/^\d{6}$/.test(token)) return say('bm-auth-note', 'کد باید دقیقاً ۶ رقم باشد.', true);
-    const button = $('bm-auth-submit');
-    button.disabled = true;
-    try {
-      const result = await sb.auth.verifyOtp({ email: otpEmail, token: token, type: 'email' });
-      if (result.error) throw result.error;
-      session = result.data.session;
-      if (!session) throw new Error('ورود کامل نشد؛ دوباره کد بگیر.');
-      close('bm-auth');
-      await afterLogin();
-    } catch (e) {
-      say('bm-auth-note', e.message || 'کد نامعتبر یا منقضی شده است.', true);
+      say('bm-auth-note', e.message || 'ارسال لینک ورود ناموفق بود.', true);
     } finally { button.disabled = false; }
   };
 
@@ -359,6 +331,14 @@
 
   sb.auth.onAuthStateChange(function (event, newSession) {
     session = newSession;
+    if (event === 'SIGNED_IN' && newSession) {
+      window.setTimeout(function () {
+        close('bm-auth');
+        afterLogin().catch(function (error) {
+          toastSafe(error.message || 'ورود انجام شد، اما بارگذاری حساب ناموفق بود.');
+        });
+      }, 0);
+    }
   });
   sb.auth.getSession().then(async function (result) {
     session = result.data.session;
