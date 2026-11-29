@@ -82,7 +82,7 @@
   $('bm-auth-switch').onclick = function () { showAuth(mode === 'login' ? 'signup' : 'login'); };
   async function sendEmailOtp() {
     const email = $('bm-email').value.trim().toLowerCase();
-    if (!email || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
     try {
