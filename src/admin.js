@@ -18,7 +18,7 @@
   async function requestOwnerOtp() {
     const email = $('email').value.trim().toLowerCase();
     if (email !== OWNER_EMAIL) throw new Error('ارسال کد فقط برای ایمیل مدیر اصلی مجاز است.');
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
     const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
     if (error) throw error;
     otpSent = true;
@@ -36,7 +36,7 @@
         await requestOwnerOtp();
       } else {
         const token = $('otp').value.trim();
-        if (!/^\\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
+        if (!/^\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
         const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
         if (error) throw error;
         currentUser = data.user;
