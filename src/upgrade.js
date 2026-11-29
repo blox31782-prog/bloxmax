@@ -55,7 +55,7 @@
       '<label>شماره تماس</label><input id="bm-phone" inputmode="tel" maxlength="30" placeholder="شماره تماس">' +
       '<label>توضیحات سفارش (اختیاری)</label><textarea id="bm-details" rows="3" maxlength="1000" placeholder="توضیحات لازم برای انجام خدمت"></textarea>' +
       '<label>تصویر رسید پرداخت (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label><input id="bm-receipt" type="file" accept="image/jpeg,image/png,image/webp">' +
-      '<button class="bm-btn" id="bm-submit-order">ثبت سفارش و ارسال رسید</button><p class="bm-note" id="bm-order-note"></p></div></div>' +
+      '<button class="bm-btn" id="bm-submit-order">ثبت سفارش و ارسال رسید</button><p class="bm-note" id="bm-order-note"></p></div></div>'
   );
 
   function open(id) { $(id).classList.add('show'); }
