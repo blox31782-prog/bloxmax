@@ -62,7 +62,7 @@
     }
     $('login').hidden = true; $('app').hidden = false;
     $('who').textContent = currentUser.email || data.display_name || 'مدیر';
-    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers()]);
+    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers(), loadDiscounts()]);
     subscribe();
   }
   async function loadOrders() {
@@ -155,6 +155,31 @@
     const {error}=await sb.from('store_settings').upsert({id:1,payment_card_number:$('s-card').value.trim(),payment_card_holder:$('s-holder').value.trim(),payment_note:$('s-note').value.trim(),support_contact:$('s-support').value.trim(),updated_at:new Date().toISOString()});
     if(error)msg(error.message,true);else msg('تنظیمات فروشگاه ذخیره شد.');
   };
+  async function loadDiscounts() {
+    const {data,error}=await sb.from('discount_codes').select('*').order('created_at',{ascending:false});
+    if(error)return msg('خطا در دریافت کدهای تخفیف: '+error.message,true);
+    $('discount-list').innerHTML=(data||[]).map(d=>'<tr><td>'+esc(d.code)+'</td><td>'+(d.discount_type==='percent'?'درصدی':'مبلغ ثابت')+'</td><td>'+esc(d.discount_value)+(d.discount_type==='percent'?'٪':' تومان')+'</td><td>'+esc(d.uses_count)+' / '+esc(d.max_uses==null?'∞':d.max_uses)+'</td><td><input type="checkbox" data-discount-active="'+d.id+'" '+(d.active?'checked':'')+'></td><td><button data-discount-save="'+d.id+'">ذخیره</button> <button class="danger" data-discount-delete="'+d.id+'">حذف</button></td></tr>').join('')||'<tr><td colspan="6">هنوز کد تخفیفی ساخته نشده است.</td></tr>';
+    document.querySelectorAll('[data-discount-save]').forEach(b=>b.onclick=async()=>{
+      const id=Number(b.dataset.discountSave),active=document.querySelector('[data-discount-active="'+id+'"]').checked;
+      const {error}=await sb.from('discount_codes').update({active}).eq('id',id);
+      if(error)msg('ذخیره وضعیت کد ناموفق بود: '+error.message,true);else{msg('وضعیت کد ذخیره شد.');await loadDiscounts();}
+    });
+    document.querySelectorAll('[data-discount-delete]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('کد تخفیف برای همیشه حذف شود؟'))return;
+      const {error}=await sb.from('discount_codes').delete().eq('id',Number(b.dataset.discountDelete));
+      if(error)msg('حذف کد ناموفق بود: '+error.message,true);else{msg('کد تخفیف حذف شد.');await loadDiscounts();}
+    });
+  }
+  $('discount-form').onsubmit=async(e)=>{
+    e.preventDefault();
+    const code=$('d-code').value.trim().toUpperCase(),type=$('d-type').value,value=Number($('d-value').value),min=Number($('d-min').value||0),max=$('d-max').value.trim()?Number($('d-max').value):null;
+    const products=$('d-products').value.trim()?$('d-products').value.split(',').map(x=>Number(x.trim())):[];
+    if(!/^[A-Z0-9_-]{3,32}$/.test(code)||!Number.isSafeInteger(value)||value<1||(type==='percent'&&value>100)||!Number.isSafeInteger(min)||min<0||(max!==null&&(!Number.isSafeInteger(max)||max<1))||products.some(x=>!Number.isSafeInteger(x)||x<1))return msg('مقادیر کد تخفیف معتبر نیستند.',true);
+    const expires=$('d-exp').value?new Date($('d-exp').value).toISOString():null;
+    const {error}=await sb.from('discount_codes').insert({code,discount_type:type,discount_value:value,min_order:min,max_uses:max,expires_at:expires,applies_to_product_ids:products,active:$('d-active').checked});
+    if(error)msg('ساخت کد ناموفق بود: '+(error.code==='23505'?'این کد قبلاً وجود دارد.':error.message),true);
+    else{$('discount-form').reset();$('d-active').checked=true;$('d-min').value='0';msg('کد تخفیف در دیتابیس ذخیره شد.');await loadDiscounts();}
+  };
   async function loadStaff() {
     const {data,error}=await sb.from('profiles').select('id,email,display_name,role,active').neq('role','customer').order('created_at',{ascending:true});
     if(error)return msg('خطا در دریافت مدیران: '+error.message,true);
@@ -178,7 +203,7 @@
     document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
     document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tab);
   }
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if(b.dataset.tab==='customers')loadCustomers();});
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if(b.dataset.tab==='customers')loadCustomers();if(b.dataset.tab==='discounts')loadDiscounts();});
   function subscribe() {
     sb.channel('bloxymax-admin-live')
       .on('postgres_changes',{event:'*',schema:'public',table:'orders'},loadOrders)
