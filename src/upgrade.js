@@ -258,7 +258,7 @@
   async function showAccount() {
     if (!authRequired()) return;
     const user = (await sb.auth.getUser()).data.user;
-    const profileResult=await sb.from('customer_profiles').select('first_name,last_name,phone').eq('id',user.id).maybeSingle();
+    const profileResult=await sb.from('profiles').select('first_name,last_name,phone').eq('id',user.id).maybeSingle();
     const profile=profileResult.data||{};
     $('bm-account-email').textContent=[profile.first_name,profile.last_name,user.email,profile.phone].filter(Boolean).join(' · ');
     $('bm-order-history').textContent = 'در حال دریافت سفارش‌ها…';
