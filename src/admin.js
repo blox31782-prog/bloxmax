@@ -62,7 +62,7 @@
     }
     $('login').hidden = true; $('app').hidden = false;
     $('who').textContent = currentUser.email || data.display_name || 'مدیر';
-    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff()]);
+    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers()]);
     subscribe();
   }
   async function loadOrders() {
@@ -109,8 +109,14 @@
   async function loadTickets() {
     const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300);
     if(error)return msg('خطا در دریافت تیکت‌ها: '+error.message,true);
-    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
+    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button> <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
+    document.querySelectorAll('[data-ticket-delete]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('این تیکت و تمام پیام‌های داخل آن برای همیشه حذف شود؟')) return;
+      const {error}=await sb.from('tickets').delete().eq('id',b.dataset.ticketDelete);
+      if(error) msg('حذف تیکت ناموفق بود: '+error.message,true);
+      else { if(activeTicketId===b.dataset.ticketDelete){activeTicketId=null;$('ticket-thread').hidden=true;} msg('تیکت و پیام‌های آن حذف شد.'); await loadTickets(); }
+    });
     document.querySelectorAll('[data-ticket-save]').forEach(b=>b.onclick=async()=>{
       const id=b.dataset.ticketSave,status=document.querySelector('[data-ticket-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('tickets').update({status}).eq('id',id);
@@ -161,12 +167,17 @@
       if(error)msg(error.message,true);else{msg('دسترسی کاربر ذخیره شد.');await loadStaff();}
     });
   }
+  async function loadCustomers() {
+    const {data,error}=await sb.from('customer_profiles').select('first_name,last_name,email,phone,created_at').order('created_at',{ascending:false}).limit(500);
+    if(error){$('customers').innerHTML='<tr><td colspan="4">'+esc(error.message)+'</td></tr>';return msg('خطا در دریافت مشتریان: '+error.message,true);}
+    $('customers').innerHTML=(data||[]).map(c=>'<tr><td>'+esc((c.first_name+' '+c.last_name).trim())+'</td><td>'+esc(c.email)+'</td><td>'+esc(c.phone)+'</td><td>'+new Date(c.created_at).toLocaleString('fa-IR')+'</td></tr>').join('')||'<tr><td colspan="4">هنوز مشتری ثبت نشده است.</td></tr>';
+  }
   function showTab(tab) {
     activeTab=tab;
     document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
     document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tab);
   }
-  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+  document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if(b.dataset.tab==='customers')loadCustomers();});
   function subscribe() {
     sb.channel('bloxymax-admin-live')
       .on('postgres_changes',{event:'*',schema:'public',table:'orders'},loadOrders)
