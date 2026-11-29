@@ -156,7 +156,7 @@
     if(error)msg(error.message,true);else msg('تنظیمات فروشگاه ذخیره شد.');
   };
   async function loadStaff() {
-    const {data,error}=await sb.from('profiles').select('id,email,display_name,role,active').order('created_at',{ascending:true});
+    const {data,error}=await sb.from('profiles').select('id,email,display_name,role,active').neq('role','customer').order('created_at',{ascending:true});
     if(error)return msg('خطا در دریافت مدیران: '+error.message,true);
     $('staff').innerHTML=(data||[]).map(p=>'<tr><td>'+esc(p.email)+'</td><td>'+esc(p.id)+'</td><td><select data-role="'+p.id+'"><option value="owner" '+(p.role==='owner'?'selected':'')+'>مالک</option><option value="support" '+(p.role==='support'?'selected':'')+'>پشتیبانی</option><option value="service" '+(p.role==='service'?'selected':'')+'>اجرا</option><option value="orders" '+(p.role==='orders'?'selected':'')+'>سفارش‌ها</option><option value="finance" '+(p.role==='finance'?'selected':'')+'>مالی</option></select></td><td><input type="checkbox" data-active="'+p.id+'" '+(p.active?'checked':'')+'></td><td><button data-staff-save="'+p.id+'">ذخیره</button></td></tr>').join('')||'<tr><td colspan="5">کاربری وجود ندارد.</td></tr>';
     document.querySelectorAll('[data-staff-save]').forEach(b=>b.onclick=async()=>{
