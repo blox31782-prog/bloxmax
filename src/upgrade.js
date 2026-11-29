@@ -73,7 +73,7 @@
   }
   $('bm-auth-switch').onclick = function () { showAuth(mode === 'login' ? 'signup' : 'login'); };
   $('bm-auth-submit').onclick = async function () {
-    const email = $('bm-email').value.trim().toLowerCase();
+    const email = $('bm-email').value.replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069\\uFEFF]/g, '').trim().toLowerCase();
     if (!email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return say('bm-auth-note', 'یک ایمیل معتبر وارد کن.', true);
     const button = $('bm-auth-submit');
     button.disabled = true;
