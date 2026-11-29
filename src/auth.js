@@ -89,7 +89,7 @@
     setBusy(registerForm,true);
     try{
       const {data,error}=await client.auth.signUp({
-        phone:phone.e164,password,
+        email:accountEmail(phone.e164),password,
         options:{data:{first_name:first,last_name:last,phone_local:phone.local,phone:phone.local,display_name:first+' '+last}}
       });
       if(error)throw error;
