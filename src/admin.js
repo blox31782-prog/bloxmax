@@ -169,9 +169,9 @@
   }
   async function loadCustomers() {
     const {data,error}=await sb.from('profiles').select('first_name,last_name,phone,created_at').eq('role','customer').order('created_at',{ascending:false}).limit(500);
-    if(error){$('customers').innerHTML='<tr><td colspan="4">'+esc(error.message)+'</td></tr>';return msg('خطا در دریافت مشتریان: '+error.message,true);}
+    if(error){$('customers').innerHTML='<tr><td colspan="3">'+esc(error.message)+'</td></tr>';return msg('خطا در دریافت مشتریان: '+error.message,true);}
     $('customerCount').textContent=(data||[]).length.toLocaleString('fa-IR');
-    $('customers').innerHTML=(data||[]).map(c=>'<tr><td>'+esc((c.first_name+' '+c.last_name).trim())+'</td><td>'+esc(c.phone)+'</td><td>—+'</td><td>'+new Date(c.created_at).toLocaleString('fa-IR')+'</td></tr>').join('')||'<tr><td colspan="4">هنوز مشتری ثبت نشده است.</td></tr>';
+    $('customers').innerHTML=(data||[]).map(c=>'<tr><td>'+esc((c.first_name+' '+c.last_name).trim())+'</td><td>'+esc(c.phone)+'</td><td>'+new Date(c.created_at).toLocaleString('fa-IR')+'</td></tr>').join('')||'<tr><td colspan="3">هنوز مشتری ثبت نشده است.</td></tr>';
   }
   function showTab(tab) {
     activeTab=tab;
