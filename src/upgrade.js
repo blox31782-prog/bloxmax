@@ -35,18 +35,17 @@
     '<div class="bm-modal" id="bm-auth"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXYMAX ACCOUNT</div>' +
       '<h2>حساب کاربری</h2><div class="bm-auth-tabs"><button type="button" id="bm-tab-signup" class="active">ساخت حساب</button><button type="button" id="bm-tab-login">ورود</button></div>' +
-      '<div id="bm-signup-panel"><p>برای ساخت حساب، نام و شماره تلفنت را وارد کن.</p>' +
+      '<div id="bm-signup-panel"><p>نام، نام خانوادگی، شماره تلفن و رمز عبور را وارد کن.</p>' +
       '<label>نام</label><input id="bm-first-name" maxlength="60" autocomplete="given-name" placeholder="نام">' +
       '<label>نام خانوادگی</label><input id="bm-last-name" maxlength="60" autocomplete="family-name" placeholder="نام خانوادگی">' +
       '<label>شماره تلفن</label><input id="bm-signup-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً 09123456789">' +
+      '<label>رمز عبور (حداقل ۸ حرف یا عدد)</label><input id="bm-signup-password" type="password" minlength="8" autocomplete="new-password" placeholder="رمز عبور">' +
       '<label>کد امنیتی: <b id="bm-captcha-question"></b></label><input id="bm-captcha-answer" inputmode="numeric" placeholder="پاسخ را وارد کن">' +
-      '<button class="bm-btn" id="bm-signup-submit">ثبت‌نام و ارسال کد پیامکی</button></div>' +
-      '<div id="bm-login-panel" hidden><p>برای ورود، شماره تلفن ثبت‌شده را وارد کن.</p>' +
+      '<button class="bm-btn" id="bm-signup-submit">ساخت حساب</button></div>' +
+      '<div id="bm-login-panel" hidden><p>شماره تلفن و رمز عبور حساب را وارد کن.</p>' +
       '<label>شماره تلفن</label><input id="bm-login-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="شماره تلفن ثبت‌شده">' +
-      '<button class="bm-btn" id="bm-login-submit">ارسال کد ورود پیامکی</button></div>' +
-      '<div id="bm-otp-panel" hidden><p id="bm-otp-message">کد پیامک‌شده را وارد کن.</p>' +
-      '<label>کد تأیید پیامکی</label><input id="bm-sms-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی">' +
-      '<button class="bm-btn" id="bm-verify-sms">تأیید کد و ورود</button><button class="bm-ghost" id="bm-back-auth">بازگشت</button></div>' +
+      '<label>رمز عبور</label><input id="bm-login-password" type="password" autocomplete="current-password" placeholder="رمز عبور">' +
+      '<button class="bm-btn" id="bm-login-submit">ورود به حساب</button></div>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
@@ -67,19 +66,44 @@
   let captchaExpected=0, authPhone='', authReturnPanel='signup';
   function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
   function normalizePhone(value){let p=String(value||'').replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
-  function setAuthTab(tab){authReturnPanel=tab;$('bm-signup-panel').hidden=tab!=='signup';$('bm-login-panel').hidden=tab!=='login';$('bm-otp-panel').hidden=true;$('bm-tab-signup').classList.toggle('active',tab==='signup');$('bm-tab-login').classList.toggle('active',tab==='login');say('bm-auth-note','');if(tab==='signup')newCaptcha();}
+  function setAuthTab(tab){authReturnPanel=tab;$('bm-signup-panel').hidden=tab!=='signup';$('bm-login-panel').hidden=tab!=='login';$('bm-tab-signup').classList.toggle('active',tab==='signup');$('bm-tab-login').classList.toggle('active',tab==='login');say('bm-auth-note','');if(tab==='signup')newCaptcha();}
   function showAuth(tab){setAuthTab(tab==='login'?'login':'signup');open('bm-auth');}
   $('bm-tab-signup').onclick=()=>setAuthTab('signup');$('bm-tab-login').onclick=()=>setAuthTab('login');
-  $('bm-back-auth').onclick=()=>{$('bm-otp-panel').hidden=true;$(authReturnPanel==='signup'?'bm-signup-panel':'bm-login-panel').hidden=false;say('bm-auth-note','');};
-  async function sendSmsCode(flow){try{
-    authPhone=normalizePhone(flow==='signup' ? $('bm-signup-phone').value : $('bm-login-phone').value);
-    if(flow==='signup'){const firstName=$('bm-first-name').value.trim(),lastName=$('bm-last-name').value.trim();if(!firstName||!lastName)throw new Error('نام و نام خانوادگی را کامل وارد کن.');if($('bm-captcha-answer').value.trim()!==String(captchaExpected)){newCaptcha();throw new Error('پاسخ کد امنیتی درست نیست.');}localStorage.setItem('bloxymax_pending_customer',JSON.stringify({first_name:firstName,last_name:lastName,phone:authPhone}));}
-    const result=await sb.auth.signInWithOtp({phone:authPhone,options:{shouldCreateUser:flow==='signup',data:flow==='signup'?{first_name:$('bm-first-name').value.trim(),last_name:$('bm-last-name').value.trim(),display_name:$('bm-first-name').value.trim()+' '+$('bm-last-name').value.trim()}:undefined}});
-    if(result.error)throw result.error;$('bm-signup-panel').hidden=true;$('bm-login-panel').hidden=true;$('bm-otp-panel').hidden=false;$('bm-otp-message').textContent='کد تأیید به شماره '+authPhone+' پیامک شد.';say('bm-auth-note','کد پیامکی را وارد کن.');
-  }catch(err){say('bm-auth-note',err.message||'ارسال کد پیامکی ناموفق بود.',true);}}
-  $('bm-signup-submit').onclick=async function(){this.disabled=true;await sendSmsCode('signup');this.disabled=false;};
-  $('bm-login-submit').onclick=async function(){this.disabled=true;await sendSmsCode('login');this.disabled=false;};
-  $('bm-verify-sms').onclick=async function(){const b=this;b.disabled=true;try{const token=$('bm-sms-code').value.replace(/\D/g,'');if(!/^\d{6}$/.test(token))throw new Error('کد ۶ رقمی پیامک را وارد کن.');const verified=await sb.auth.verifyOtp({phone:authPhone,token,type:'sms'});if(verified.error)throw verified.error;say('bm-auth-note','شماره تأیید شد؛ در حال ورود…');}catch(err){say('bm-auth-note',err.message||'کد تأیید نامعتبر است.',true);}finally{b.disabled=false;}};
+  async function finishCustomerProfile(user, pending){
+    const phone=user.phone||(pending&&pending.phone)||'';
+    const first=pending?.first_name||user.user_metadata?.first_name||'';
+    const last=pending?.last_name||user.user_metadata?.last_name||'';
+    const saved=await sb.from('profiles').upsert({id:user.id,email:'',display_name:(first+' '+last).trim(),first_name:first,last_name:last,phone});
+    if(saved.error)throw saved.error;
+    if(pending)localStorage.removeItem('bloxymax_pending_customer');
+  }
+  $('bm-signup-submit').onclick=async function(){
+    const b=this;b.disabled=true;
+    try{
+      const phone=normalizePhone($('bm-signup-phone').value), first=$('bm-first-name').value.trim(), last=$('bm-last-name').value.trim(), password=$('bm-signup-password').value;
+      if(!first||!last)throw new Error('نام و نام خانوادگی را کامل وارد کن.');
+      if(password.length<8)throw new Error('رمز عبور باید حداقل ۸ کاراکتر باشد.');
+      if($('bm-captcha-answer').value.trim()!==String(captchaExpected)){newCaptcha();throw new Error('پاسخ کد امنیتی درست نیست.');}
+      const pending={first_name:first,last_name:last,phone};
+      localStorage.setItem('bloxymax_pending_customer',JSON.stringify(pending));
+      const result=await sb.auth.signUp({phone,password,options:{data:{first_name:first,last_name:last,display_name:first+' '+last}}});
+      if(result.error)throw result.error;
+      if(result.data.session){await finishCustomerProfile(result.data.user,pending);say('bm-auth-note','حساب ساخته شد؛ وارد حساب شدی.');}
+      else say('bm-auth-note','حساب ساخته شد. برای ورود فوری، تأیید شماره تلفن باید در تنظیمات Supabase خاموش باشد؛ سپس از بخش ورود استفاده کن.');
+    }catch(err){say('bm-auth-note',err.message||'ساخت حساب ناموفق بود.',true);}
+    finally{b.disabled=false;}
+  };
+  $('bm-login-submit').onclick=async function(){
+    const b=this;b.disabled=true;
+    try{
+      const phone=normalizePhone($('bm-login-phone').value),password=$('bm-login-password').value;
+      if(!password)throw new Error('رمز عبور را وارد کن.');
+      const result=await sb.auth.signInWithPassword({phone,password});
+      if(result.error)throw result.error;
+      say('bm-auth-note','ورود موفق بود؛ در حال بازکردن حساب…');
+    }catch(err){say('bm-auth-note',err.message||'شماره تلفن یا رمز عبور نادرست است.',true);}
+    finally{b.disabled=false;}
+  };
 
   async function loadSettings() {
     const result = await sb.from('store_settings').select('payment_card_number,payment_card_holder,payment_note,support_contact').eq('id', 1).maybeSingle();
