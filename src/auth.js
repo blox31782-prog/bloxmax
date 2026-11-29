@@ -27,7 +27,8 @@
   }
   function translateError(error) {
     const m=(error && error.message || '').toLowerCase();
-    if(m.includes('already registered')||m.includes('already been registered')||m.includes('user already exists')||m.includes('phone number already')) return 'این شماره قبلاً حساب دارد. از بخش ورود استفاده کنید.';
+    const code=String(error && (error.code || error.status) || '').toLowerCase();
+    if(code.includes('user_already_exists')||code==='409'||m.includes('already registered')||m.includes('already been registered')||m.includes('user already exists')||m.includes('phone number already')||m.includes('duplicate key')) return 'این شماره قبلاً حساب دارد. از بخش ورود استفاده کنید.';
     if(m.includes('invalid login credentials')) return 'شماره تلفن یا رمز عبور اشتباه است.';
     if(m.includes('phone provider is disabled')||m.includes('phone signups are disabled')) return 'ورود با شماره تلفن در تنظیمات Supabase فعال نیست.';
     if(m.includes('phone')&&m.includes('confirm')) return 'تأیید شماره در Supabase هنوز روشن است؛ مدیر باید تأیید تلفن را خاموش کند تا پیامک ارسال نشود.';
