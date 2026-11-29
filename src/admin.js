@@ -15,24 +15,28 @@
 
   let otpSent = false;
   let otpEmail = '';
-  $('send').onclick = async function () {
+  async function requestOwnerOtp() {
     const email = $('email').value.trim().toLowerCase();
+    if (email !== OWNER_EMAIL) throw new Error('ارسال کد فقط برای ایمیل مدیر اصلی مجاز است.');
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
+    const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+    if (error) throw error;
+    otpSent = true;
+    otpEmail = email;
+    $('email').disabled = true;
+    $('otp').hidden = false;
+    $('resend').hidden = false;
+    $('send').textContent = 'تأیید کد و ورود';
+    msg('کد ۶ رقمی به ایمیل مدیر ارسال شد. پوشه هرزنامه را هم بررسی کن.');
+  }
+  $('send').onclick = async function () {
     $('send').disabled = true;
     try {
       if (!otpSent) {
-        if (email !== OWNER_EMAIL) throw new Error('ارسال کد فقط برای ایمیل مدیر اصلی مجاز است.');
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('ایمیل معتبر وارد کن.');
-        const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
-        if (error) throw error;
-        otpSent = true;
-        otpEmail = email;
-        $('email').disabled = true;
-        $('otp').hidden = false;
-        $('send').textContent = 'تأیید کد و ورود';
-        msg('کد ۶ رقمی به ایمیل مدیر ارسال شد. پوشه هرزنامه را هم بررسی کن.');
+        await requestOwnerOtp();
       } else {
         const token = $('otp').value.trim();
-        if (!/^\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
+        if (!/^\\d{6}$/.test(token)) throw new Error('کد باید دقیقاً ۶ رقم باشد.');
         const { data, error } = await sb.auth.verifyOtp({ email: otpEmail, token, type: 'email' });
         if (error) throw error;
         currentUser = data.user;
@@ -40,6 +44,13 @@
       }
     } catch (e) { msg(e.message || 'ورود ناموفق بود.', true); }
     finally { $('send').disabled = false; }
+  };
+  $('resend').onclick = async function () {
+    $('resend').disabled = true;
+    try {
+      await requestOwnerOtp();
+    } catch (e) { msg(e.message || 'ارسال دوباره کد ناموفق بود.', true); }
+    finally { $('resend').disabled = false; }
   };
 
   async function authorizeAndOpen() {
