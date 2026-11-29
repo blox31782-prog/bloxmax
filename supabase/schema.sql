@@ -101,8 +101,11 @@ create or replace function private.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
 as $
 begin
-  insert into public.profiles(id,email,display_name,role,active)
-  values(new.id,new.email,coalesce(new.raw_user_meta_data->>'display_name',''),'customer',true)
+  insert into public.profiles(id,email,display_name,role,active,first_name,last_name,phone)
+  values(new.id,new.email,coalesce(new.raw_user_meta_data->>'display_name',''),'customer',true,
+    coalesce(new.raw_user_meta_data->>'first_name',''),
+    coalesce(new.raw_user_meta_data->>'last_name',''),
+    coalesce(new.raw_user_meta_data->>'phone',''))
   on conflict(id) do update set email=excluded.email;
   insert into public.customer_profiles(id,email,first_name,last_name,phone)
   values(new.id,coalesce(new.email,''),coalesce(new.raw_user_meta_data->>'first_name',''),coalesce(new.raw_user_meta_data->>'last_name',''),coalesce(new.raw_user_meta_data->>'phone',''))
@@ -162,6 +165,24 @@ drop policy if exists "customer profile self insert" on public.profiles;
 create policy "customer profile self insert" on public.profiles for insert to authenticated with check(id=(select auth.uid()));
 drop policy if exists "customer profile self update" on public.profiles;
 create policy "customer profile self update" on public.profiles for update to authenticated using(id=(select auth.uid()) or private.is_owner()) with check(id=(select auth.uid()) or private.is_owner());
+drop policy if exists "customer profile self insert" on public.profiles;
+create policy "customer profile self insert" on public.profiles for insert to authenticated with check(id=(select auth.uid()));
+drop policy if exists "customer profile self update" on public.profiles;
+create policy "customer profile self update" on public.profiles for update to authenticated using(id=(select auth.uid()) or private.is_owner()) with check(id=(select auth.uid()) or private.is_owner());
+create or replace function private.guard_profile_customer_fields()
+returns trigger language plpgsql set search_path = ''
+as $
+begin
+  if not private.is_owner() then
+    new.role := coalesce(old.role, 'customer'::public.staff_role);
+    new.active := coalesce(old.active, true);
+  end if;
+  return new;
+end;
+$;
+revoke all on function private.guard_profile_customer_fields() from public, anon, authenticated;
+drop trigger if exists guard_profile_customer_fields on public.profiles;
+create trigger guard_profile_customer_fields before insert or update on public.profiles for each row execute function private.guard_profile_customer_fields();
 drop policy if exists "owner manage profiles" on public.profiles;
 create policy "owner manage profiles" on public.profiles for all to authenticated using(private.is_owner()) with check(private.is_owner());
 
