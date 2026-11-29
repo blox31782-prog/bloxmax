@@ -12,15 +12,20 @@
   let activeTab = 'orders';
   let activeTicketId = null;
   const OWNER_EMAIL = 'ffffmikail@gmail.com';
+  const OWNER_PHONE = '09906021344';
+  function normalizeDigits(value) {
+    return String(value || '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+      .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[\s-]/g, '');
+  }
 
   $('send').onclick = async function () {
-    const email = $('email').value.trim().toLowerCase();
+    const phone = normalizeDigits($('phone').value);
     const password = $('password').value;
-    if (email !== OWNER_EMAIL) return msg('ورود فقط برای ایمیل مدیر اصلی مجاز است.', true);
+    if (phone !== OWNER_PHONE) return msg('شماره موبایل مدیر اصلی صحیح نیست.', true);
     if (!password) return msg('رمز عبور را وارد کن.', true);
     $('send').disabled = true;
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      const { data, error } = await sb.auth.signInWithPassword({ email: OWNER_EMAIL, password });
       if (error) throw error;
       currentUser = data.user;
       await authorizeAndOpen();
@@ -39,7 +44,7 @@
       throw new Error('این حساب دسترسی مدیر اصلی ندارد. ابتدا حساب را در بخش مدیران به نقش owner ارتقا بده.');
     }
     $('login').hidden = true; $('app').hidden = false;
-    $('who').textContent = currentUser.email || data.display_name || 'مدیر';
+    $('who').textContent = OWNER_PHONE + ' · ' + (data.display_name || 'مدیر');
     await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers(), loadDiscounts()]);
     subscribe();
   }
