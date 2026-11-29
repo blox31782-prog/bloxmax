@@ -118,5 +118,5 @@ show();draw();
 (async()=>{const link=document.getElementById("account-link");if(!link||!window.supabase||!window.BLOXYMAX_CONFIG)return;try{const client=window.supabase.createClient(BLOXYMAX_CONFIG.supabaseUrl,BLOXYMAX_CONFIG.supabaseAnonKey);const {data:{session}}=await client.auth.getSession();if(session){link.textContent="داشبورد";link.href="dashboard.html";}else{link.textContent="ورود به حساب";link.href="account.html";}client.auth.onAuthStateChange((_event,next)=>{if(next){link.textContent="داشبورد";link.href="dashboard.html";}else{link.textContent="ورود به حساب";link.href="account.html";}});}catch(e){link.textContent="ورود به حساب";link.href="account.html";}})();
 </script>
 <script src="src/cart-discounts.js"></script>
-<script src="src/upgrade.js"></script>
+<script src="src/upgrade.js?v=7c23f4de"></script>
 </body></html>
