@@ -176,7 +176,7 @@
       const list = P.filter(function (p) { return (cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q)); });
       const html = list.map(function (p) {
         const image = (String(p.im).startsWith('https://') || String(p.im).startsWith('data:image/png;base64,') || String(p.im).startsWith('data:image/svg+xml')) ? p.im : placeholder;
-        return '<div class="p"><div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '"></div><h3>' + escapeHtml(p.n) + '</h3><small>' + escapeHtml(p.en || '') + '</small><span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span><div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div><button class="add" data-i="' + Number(p.id) + '">افزودن به سبد</button></div>';
+        return '<div class="p"><div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '" loading="lazy" decoding="async"></div><h3>' + escapeHtml(p.n) + '</h3><small>' + escapeHtml(p.en || '') + '</small><span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span><div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div><button class="add" data-i="' + Number(p.id) + '">افزودن به سبد</button></div>';
       }).join('');
       $('g').innerHTML = html || '<div class="empty">محصولی برای نمایش وجود ندارد.</div>';
     };
