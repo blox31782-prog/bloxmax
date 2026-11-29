@@ -1,7 +1,7 @@
 -- BLOXYMAX production-ready baseline schema (Supabase PostgreSQL)
 create extension if not exists pgcrypto;
 
-do $$ begin create type public.staff_role as enum ('owner','support','service','orders','finance'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.staff_role as enum ('owner','support','service','orders','finance','customer'); exception when duplicate_object then null; end $$;
 do $$ begin create type public.order_state as enum ('awaiting_review','in_progress','completed','rejected','cancelled'); exception when duplicate_object then null; end $$;
 
 create schema if not exists private;
@@ -11,7 +11,10 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   display_name text not null default '',
-  role public.staff_role not null default 'support',
+  first_name text not null default '',
+  last_name text not null default '',
+  phone text not null default '',
+  role public.staff_role not null default 'customer',
   active boolean not null default true,
   created_at timestamptz not null default now()
 );
@@ -99,7 +102,7 @@ returns trigger language plpgsql security definer set search_path = ''
 as $
 begin
   insert into public.profiles(id,email,display_name,role,active)
-  values(new.id,new.email,coalesce(new.raw_user_meta_data->>'display_name',''),'support',true)
+  values(new.id,new.email,coalesce(new.raw_user_meta_data->>'display_name',''),'customer',true)
   on conflict(id) do update set email=excluded.email;
   insert into public.customer_profiles(id,email,first_name,last_name,phone)
   values(new.id,coalesce(new.email,''),coalesce(new.raw_user_meta_data->>'first_name',''),coalesce(new.raw_user_meta_data->>'last_name',''),coalesce(new.raw_user_meta_data->>'phone',''))
@@ -155,6 +158,10 @@ alter table public.store_settings enable row level security;
 
 drop policy if exists "profile self or owner" on public.profiles;
 create policy "profile self or owner" on public.profiles for select to authenticated using(id=(select auth.uid()) or private.is_owner());
+drop policy if exists "customer profile self insert" on public.profiles;
+create policy "customer profile self insert" on public.profiles for insert to authenticated with check(id=(select auth.uid()));
+drop policy if exists "customer profile self update" on public.profiles;
+create policy "customer profile self update" on public.profiles for update to authenticated using(id=(select auth.uid()) or private.is_owner()) with check(id=(select auth.uid()) or private.is_owner());
 drop policy if exists "owner manage profiles" on public.profiles;
 create policy "owner manage profiles" on public.profiles for all to authenticated using(private.is_owner()) with check(private.is_owner());
 
