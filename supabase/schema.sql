@@ -96,14 +96,21 @@ grant execute on function private.is_owner() to authenticated;
 
 create or replace function private.handle_new_user()
 returns trigger language plpgsql security definer set search_path = ''
-as $$
+as $
 begin
   insert into public.profiles(id,email,display_name,role,active)
   values(new.id,new.email,coalesce(new.raw_user_meta_data->>'display_name',''),'support',true)
   on conflict(id) do update set email=excluded.email;
+  insert into public.customer_profiles(id,email,first_name,last_name,phone)
+  values(new.id,coalesce(new.email,''),coalesce(new.raw_user_meta_data->>'first_name',''),coalesce(new.raw_user_meta_data->>'last_name',''),coalesce(new.raw_user_meta_data->>'phone',''))
+  on conflict(id) do update set email=excluded.email,
+    first_name=case when excluded.first_name<>'' then excluded.first_name else public.customer_profiles.first_name end,
+    last_name=case when excluded.last_name<>'' then excluded.last_name else public.customer_profiles.last_name end,
+    phone=case when excluded.phone<>'' then excluded.phone else public.customer_profiles.phone end,
+    updated_at=now();
   return new;
 end;
-$$;
+$;
 revoke all on function private.handle_new_user() from public, anon, authenticated;
 drop trigger if exists on_auth_user_created_bloxymax on auth.users;
 create trigger on_auth_user_created_bloxymax after insert on auth.users
