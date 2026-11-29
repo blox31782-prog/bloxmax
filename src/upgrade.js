@@ -70,7 +70,7 @@
   function showAuth(tab){setAuthTab(tab==='login'?'login':'signup');open('bm-auth');}
   $('bm-tab-signup').onclick=()=>setAuthTab('signup');$('bm-tab-login').onclick=()=>setAuthTab('login');
   async function finishCustomerProfile(user, pending){
-    const phone=user.phone||(pending&&pending.phone)||'';
+    const phone=user.user_metadata?.phone_local||user.user_metadata?.phone||(pending&&pending.phone)||user.phone||'';
     const first=pending?.first_name||user.user_metadata?.first_name||'';
     const last=pending?.last_name||user.user_metadata?.last_name||'';
     const saved=await sb.from('profiles').upsert({id:user.id,email:'',display_name:(first+' '+last).trim(),first_name:first,last_name:last,phone});
@@ -84,9 +84,9 @@
       if(!first||!last)throw new Error('نام و نام خانوادگی را کامل وارد کن.');
       if(password.length<8)throw new Error('رمز عبور باید حداقل ۸ کاراکتر باشد.');
       if($('bm-captcha-answer').value.trim()!==String(captchaExpected)){newCaptcha();throw new Error('پاسخ کد امنیتی درست نیست.');}
-      const pending={first_name:first,last_name:last,phone};
+      const pending={first_name:first,last_name:last,phone:localPhone(phone)};
       localStorage.setItem('bloxymax_pending_customer',JSON.stringify(pending));
-      const result=await sb.auth.signUp({phone,password,options:{data:{first_name:first,last_name:last,display_name:first+' '+last}}});
+      const result=await sb.auth.signUp({email:accountEmail(phone),password,options:{data:{first_name:first,last_name:last,phone_local:localPhone(phone),phone:localPhone(phone),display_name:first+' '+last}}});
       if(result.error)throw result.error;
       if(result.data.session){await finishCustomerProfile(result.data.user,pending);say('bm-auth-note','حساب ساخته شد؛ وارد حساب شدی.');}
       else say('bm-auth-note','حساب ساخته شد. برای ورود فوری، تأیید شماره تلفن باید در تنظیمات Supabase خاموش باشد؛ سپس از بخش ورود استفاده کن.');
@@ -98,7 +98,7 @@
     try{
       const phone=normalizePhone($('bm-login-phone').value),password=$('bm-login-password').value;
       if(!password)throw new Error('رمز عبور را وارد کن.');
-      const result=await sb.auth.signInWithPassword({phone,password});
+      const result=await sb.auth.signInWithPassword({email:accountEmail(phone),password});
       if(result.error)throw result.error;
       say('bm-auth-note','ورود موفق بود؛ در حال بازکردن حساب…');
     }catch(err){say('bm-auth-note',err.message||'شماره تلفن یا رمز عبور نادرست است.',true);}
@@ -168,9 +168,11 @@
     try {
       const pending=JSON.parse(localStorage.getItem('bloxymax_pending_customer')||'null');
       const user=result.data.user, phone=user.phone||(pending&&pending.phone)||'';
-      const profile={id:user.id,email:'',display_name:pending?[pending.first_name,pending.last_name].join(' '):(user.user_metadata?.display_name||''),first_name:pending?.first_name||user.user_metadata?.first_name||'',last_name:pending?.last_name||user.user_metadata?.last_name||'',phone};
-      const saved=await sb.from('profiles').upsert(profile);
+      const first=pending?.first_name||user.user_metadata?.first_name||'', last=pending?.last_name||user.user_metadata?.last_name||'';
+      const profile={id:user.id,email:user.email||'',display_name:pending?[pending.first_name,pending.last_name].join(' '):(user.user_metadata?.display_name||''),first_name:first,last_name:last,phone};
+      const [saved,customerSaved]=await Promise.all([sb.from('profiles').upsert(profile),sb.from('customer_profiles').upsert({id:user.id,email:user.email||'',first_name:first,last_name:last,phone})]);
       if(saved.error) throw saved.error;
+      if(customerSaved.error) throw customerSaved.error;
       if(pending) localStorage.removeItem('bloxymax_pending_customer');
     } catch(profileError){console.warn('Customer profile save failed',profileError);toastSafe('ورود انجام شد؛ ذخیره اطلاعات تماس ناموفق بود: '+profileError.message);}
 
@@ -339,20 +341,24 @@
     toastSafe('درخواست پشتیبانی ثبت شد.');
     await loadCustomerTickets(user.id);
   };
-  const accountButton = document.createElement('button');
-  accountButton.className = 'cartbtn';
-  accountButton.textContent = 'حساب کاربری';
-  accountButton.onclick = showAccount;
-  document.querySelector('header .w')?.append(accountButton);
+  const accountLink = $('account-link');
+  function syncAccountLink(active) {
+    if (!accountLink) return;
+    accountLink.textContent = active ? 'داشبورد' : 'ورود به حساب';
+    accountLink.href = active ? 'dashboard.html' : 'account.html';
+  }
+  syncAccountLink(!!session);
   $('bm-logout').onclick = async function () {
     await sb.auth.signOut();
     session = null;
+    syncAccountLink(false);
     close('bm-account');
     toastSafe('از حساب خارج شدی');
   };
 
   sb.auth.onAuthStateChange(function (event, newSession) {
     session = newSession;
+    syncAccountLink(!!newSession);
     if (event === 'SIGNED_IN' && newSession) {
       window.setTimeout(function () {
         close('bm-auth');
