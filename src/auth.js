@@ -11,7 +11,7 @@
     return String(value || '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
       .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   }
-  function iranPhone(value) {
+  function accountEmail(e164) { return 'p' + e164.replace(/\\D/g, '') + '@bloxmax.invalid'; }\n  function iranPhone(value) {
     const p = digits(value).replace(/[\s-]/g, '');
     if (!/^09\d{9}$/.test(p)) throw new Error('شماره باید ۱۱ رقم و با 09 شروع شود؛ نمونه: 09123456789');
     return { local: p, e164: '+98' + p.slice(1) };
@@ -30,8 +30,8 @@
     const code=String(error && (error.code || error.status) || '').toLowerCase();
     if(code.includes('user_already_exists')||code==='409'||m.includes('already registered')||m.includes('already been registered')||m.includes('user already exists')||m.includes('phone number already')||m.includes('duplicate key')) return 'این شماره قبلاً حساب دارد. از بخش ورود استفاده کنید.';
     if(m.includes('invalid login credentials')) return 'شماره تلفن یا رمز عبور اشتباه است.';
-    if(m.includes('phone provider is disabled')||m.includes('phone signups are disabled')) return 'ورود با شماره تلفن در تنظیمات Supabase فعال نیست.';
-    if(m.includes('phone')&&m.includes('confirm')) return 'تأیید شماره در Supabase هنوز روشن است؛ مدیر باید تأیید تلفن را خاموش کند تا پیامک ارسال نشود.';
+    if(m.includes('email provider is disabled')||m.includes('email signups are disabled')) return 'ثبت‌نام با ایمیل در Supabase غیرفعال است؛ مدیر باید Email Provider را فعال کند.';
+    if(m.includes('email')&&m.includes('confirm')) return 'تأیید ایمیل داخلی هنوز روشن است؛ مدیر باید Confirm email را خاموش کند.';
     if(m.includes('password')) return 'رمز عبور باید حداقل ۸ کاراکتر باشد.';
     if(m.includes('rate limit')) return 'تعداد تلاش زیاد است. کمی بعد دوباره امتحان کنید.';
     return 'عملیات انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.';
@@ -66,7 +66,7 @@
     else localStorage.removeItem('bloxmax_saved_phone');
     setBusy(loginForm,true);
     try{
-      const {error}=await client.auth.signInWithPassword({phone:phone.e164,password});
+      const {error}=await client.auth.signInWithPassword({email:accountEmail(phone.e164),password});
       if(error)throw error;
       show('با موفقیت وارد حساب کاربری شدید.',true);
       $('login-password').value='';
@@ -94,7 +94,7 @@
       });
       if(error)throw error;
       if(!data.session){
-        show('ثبت‌نام آغاز شد، اما تأیید تلفن در Supabase فعال است. برای ورود بدون پیامک، مدیر باید تأیید تلفن را خاموش کند.');
+        show('حساب ساخته شد، اما تأیید ایمیل داخلی در Supabase روشن است. مدیر باید تأیید ایمیل را خاموش کند تا ورود بدون کد فعال شود.');
         return;
       }
       show('حساب شما ساخته شد. اکنون می‌توانید وارد شوید.',true);
