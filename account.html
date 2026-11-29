@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حساب کاربری | BLOXYMAX</title>
+<link rel="stylesheet" href="src/auth.css">
+</head>
+<body>
+<main class="auth-shell">
+<a class="brand" href="index.html">BLOXYMAX</a>
+<section class="auth-card">
+<h1>حساب کاربری</h1>
+<p class="sub">با شماره موبایل ایران و رمز عبور وارد شوید.</p>
+<div class="tabs" role="tablist">
+<button type="button" class="tab active" id="tab-login" aria-selected="true">ورود</button>
+<button type="button" class="tab" id="tab-register" aria-selected="false">ساخت حساب</button>
+</div>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<form id="login-form" autocomplete="on">
+<label for="login-phone">شماره تلفن همراه</label>
+<input id="login-phone" name="username" type="tel" inputmode="numeric" autocomplete="username" placeholder="09123456789" maxlength="11" required>
+<label for="login-password">رمز عبور</label>
+<input id="login-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+<label class="remember"><input type="checkbox" id="remember-phone"> ذخیره شماره روی این دستگاه</label>
+<button class="primary" type="submit">ورود به حساب کاربری</button>
+<p class="helper">مرورگر می‌تواند رمز عبور را با مدیر رمز خودش ذخیره کند؛ رمز در سایت ذخیره نمی‌شود.</p>
+</form>
+<form id="register-form" autocomplete="on" hidden>
+<div class="two">
+<div><label for="first-name">نام</label><input id="first-name" name="given-name" autocomplete="given-name" required maxlength="50"></div>
+<div><label for="last-name">نام خانوادگی</label><input id="last-name" name="family-name" autocomplete="family-name" required maxlength="60"></div>
+</div>
+<label for="register-phone">شماره تلفن همراه ایران</label>
+<input id="register-phone" name="tel" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="09123456789" maxlength="11" required>
+<label for="register-password">رمز عبور (حداقل ۸ کاراکتر)</label>
+<input id="register-password" name="new-password" type="password" autocomplete="new-password" minlength="8" required>
+<label for="confirm-password">تکرار رمز عبور</label>
+<input id="confirm-password" name="new-password-confirm" type="password" autocomplete="new-password" minlength="8" required>
+<div class="captcha"><label id="captcha-question" for="captcha-answer">سؤال امنیتی</label><input id="captcha-answer" inputmode="numeric" required placeholder="پاسخ"></div>
+<button class="primary" type="submit">ساخت حساب کاربری</button>
+<p class="helper">شماره باید با 09 شروع شود و ۱۱ رقم باشد. ایمیل یا کد پیامکی لازم نیست.</p>
+</form>
+<a class="back" href="index.html">بازگشت به فروشگاه</a>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="src/config.js"></script>
+<script src="src/auth.js"></script>
+</body>
+</html>
