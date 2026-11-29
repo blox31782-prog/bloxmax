@@ -65,7 +65,7 @@
   function open(id) { $(id).classList.add('show'); }
   let captchaExpected=0, authPhone='', authReturnPanel='signup';
   function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
-  function normalizePhone(value){let p=String(value||'').replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
+  function normalizePhone(value){let p=String(value||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
   function localPhone(p){return p.startsWith('+98')?'0'+p.slice(3):p;}
   function accountEmail(p){return 'p'+p.replace(/\D/g,'')+'@bloxmax.invalid';}
   function setAuthTab(tab){authReturnPanel=tab;$('bm-signup-panel').hidden=tab!=='signup';$('bm-login-panel').hidden=tab!=='login';$('bm-tab-signup').classList.toggle('active',tab==='signup');$('bm-tab-login').classList.toggle('active',tab==='login');say('bm-auth-note','');if(tab==='signup')newCaptcha();}
@@ -93,7 +93,7 @@
       const result=await sb.auth.signUp({email:accountEmail(phone),password,options:{data:{first_name:first,last_name:last,phone_local:localPhone(phone),phone:localPhone(phone),display_name:first+' '+last}}});
       if(result.error)throw result.error;
       if(result.data.session){await finishCustomerProfile(result.data.user,pending);say('bm-auth-note','حساب ساخته شد؛ وارد حساب شدی.');}
-      else say('bm-auth-note','حساب ساخته شد. برای ورود فوری، تأیید شماره تلفن باید در تنظیمات Supabase خاموش باشد؛ سپس از بخش ورود استفاده کن.');
+      else say('bm-auth-note','حساب ساخته شد. برای ورود فوری، تأیید ایمیل در تنظیمات Supabase باید خاموش باشد؛ سپس با شماره و رمز وارد شو.');
     }catch(err){say('bm-auth-note',err.message||'ساخت حساب ناموفق بود.',true);}
     finally{b.disabled=false;}
   };
@@ -171,7 +171,7 @@
     session = (await sb.auth.getSession()).data.session;
     try {
       const pending=JSON.parse(localStorage.getItem('bloxymax_pending_customer')||'null');
-      const user=result.data.user, phone=user.phone||(pending&&pending.phone)||'';
+      const user=result.data.user, phone=user.user_metadata?.phone_local||user.user_metadata?.phone||(pending&&pending.phone)||user.phone||'';
       const first=pending?.first_name||user.user_metadata?.first_name||'', last=pending?.last_name||user.user_metadata?.last_name||'';
       const profile={id:user.id,email:user.email||'',display_name:pending?[pending.first_name,pending.last_name].join(' '):(user.user_metadata?.display_name||''),first_name:first,last_name:last,phone};
       const [saved,customerSaved]=await Promise.all([sb.from('profiles').upsert(profile),sb.from('customer_profiles').upsert({id:user.id,email:user.email||'',first_name:first,last_name:last,phone})]);
@@ -258,6 +258,7 @@
         items: products,
         total_amount: total,
         status: 'awaiting_review',
+        discount_code: (typeof discountApplied !== 'undefined' && discountApplied) ? discountApplied.code : null,
         receipt_path: path
       });
       if (insert.error) {
@@ -265,6 +266,8 @@
         throw insert.error;
       }
       cart = {};
+      if (typeof discountApplied !== 'undefined') discountApplied = null;
+      if ($('discount-input')) $('discount-input').value = '';
       if (typeof draw === 'function') draw();
       $('bm-receipt').value = '';
       close('bm-checkout');
