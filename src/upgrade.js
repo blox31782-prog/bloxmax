@@ -66,6 +66,8 @@
   let captchaExpected=0, authPhone='', authReturnPanel='signup';
   function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
   function normalizePhone(value){let p=String(value||'').replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
+  function localPhone(p){return p.startsWith('+98')?'0'+p.slice(3):p;}
+  function accountEmail(p){return 'p'+p.replace(/\D/g,'')+'@bloxmax.invalid';}
   function setAuthTab(tab){authReturnPanel=tab;$('bm-signup-panel').hidden=tab!=='signup';$('bm-login-panel').hidden=tab!=='login';$('bm-tab-signup').classList.toggle('active',tab==='signup');$('bm-tab-login').classList.toggle('active',tab==='login');say('bm-auth-note','');if(tab==='signup')newCaptcha();}
   function showAuth(tab){setAuthTab(tab==='login'?'login':'signup');open('bm-auth');}
   $('bm-tab-signup').onclick=()=>setAuthTab('signup');$('bm-tab-login').onclick=()=>setAuthTab('login');
@@ -73,8 +75,10 @@
     const phone=user.user_metadata?.phone_local||user.user_metadata?.phone||(pending&&pending.phone)||user.phone||'';
     const first=pending?.first_name||user.user_metadata?.first_name||'';
     const last=pending?.last_name||user.user_metadata?.last_name||'';
-    const saved=await sb.from('profiles').upsert({id:user.id,email:'',display_name:(first+' '+last).trim(),first_name:first,last_name:last,phone});
+    const profile={id:user.id,email:user.email||'',display_name:(first+' '+last).trim()||user.user_metadata?.display_name||'',first_name:first,last_name:last,phone};
+    const [saved,customerSaved]=await Promise.all([sb.from('profiles').upsert(profile),sb.from('customer_profiles').upsert({id:user.id,email:user.email||'',first_name:first,last_name:last,phone})]);
     if(saved.error)throw saved.error;
+    if(customerSaved.error)throw customerSaved.error;
     if(pending)localStorage.removeItem('bloxymax_pending_customer');
   }
   $('bm-signup-submit').onclick=async function(){
