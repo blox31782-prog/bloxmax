@@ -37,6 +37,21 @@
     if(m.includes('rate limit')) return 'تعداد تلاش زیاد است. کمی بعد دوباره امتحان کنید.';
     return 'عملیات انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.';
   }
+  async function saveCustomerProfile(user) {
+    if (!user) return;
+    const meta = user.user_metadata || {};
+    const phone = meta.phone_local || meta.phone || '';
+    const first = meta.first_name || '';
+    const last = meta.last_name || '';
+    const display = meta.display_name || (first + ' ' + last).trim();
+    const profile = { id: user.id, email: user.email || '', display_name: display, first_name: first, last_name: last, phone };
+    const [mainProfile, customerProfile] = await Promise.all([
+      client.from('profiles').upsert(profile),
+      client.from('customer_profiles').upsert({ id: user.id, email: user.email || '', first_name: first, last_name: last, phone })
+    ]);
+    if (mainProfile.error) throw mainProfile.error;
+    if (customerProfile.error) throw customerProfile.error;
+  }
   function setTab(which){
     const isLogin=which==='login';
     loginForm.hidden=!isLogin;registerForm.hidden=isLogin;
@@ -67,8 +82,9 @@
     else localStorage.removeItem('bloxmax_saved_phone');
     setBusy(loginForm,true);
     try{
-      const {error}=await client.auth.signInWithPassword({email:accountEmail(phone.e164),password});
+      const {data,error}=await client.auth.signInWithPassword({email:accountEmail(phone.e164),password});
       if(error)throw error;
+      try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
       show('با موفقیت وارد حساب کاربری شدید.',true);
       $('login-password').value='';
       setTimeout(()=>{window.location.href='index.html';},700);
@@ -95,9 +111,10 @@
       });
       if(error)throw error;
       if(!data.session){
-        show('حساب ساخته شد، اما تأیید ایمیل داخلی در Supabase روشن است. مدیر باید تأیید ایمیل را خاموش کند تا ورود بدون کد فعال شود.');
+        show('حساب ساخته شد، اما ورود خودکار فعال نشد. تنظیم تأیید ایمیل Supabase باید خاموش باشد؛ سپس با شماره و رمز وارد شوید.');
         return;
       }
+      try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
       show('حساب شما ساخته شد. اکنون می‌توانید وارد شوید.',true);
       $('login-phone').value=phone.local;
       setTab('login');
