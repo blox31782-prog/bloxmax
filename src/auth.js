@@ -11,7 +11,7 @@
     return String(value || '').replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
       .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
   }
-  function accountEmail(e164) { return 'p' + e164.replace(/\\D/g, '') + '@bloxmax.invalid'; }\n  function iranPhone(value) {
+  function accountEmail(e164) { return 'p' + e164.replace(/\D/g, '') + '@bloxmax.invalid'; }\n  function iranPhone(value) {
     const p = digits(value).replace(/[\s-]/g, '');
     if (!/^09\d{9}$/.test(p)) throw new Error('شماره باید ۱۱ رقم و با 09 شروع شود؛ نمونه: 09123456789');
     return { local: p, e164: '+98' + p.slice(1) };
@@ -90,7 +90,7 @@
     try{
       const {data,error}=await client.auth.signUp({
         phone:phone.e164,password,
-        options:{data:{first_name:first,last_name:last,phone_local:phone.local,display_name:first+' '+last}}
+        options:{data:{first_name:first,last_name:last,phone_local:phone.local,phone:phone.local,display_name:first+' '+last}}
       });
       if(error)throw error;
       if(!data.session){
