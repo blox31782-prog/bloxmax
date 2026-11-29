@@ -115,10 +115,8 @@
         return;
       }
       try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
-      show('حساب شما ساخته شد. اکنون می‌توانید وارد شوید.',true);
-      $('login-phone').value=phone.local;
-      setTab('login');
-      show('حساب ساخته شد؛ شماره را وارد کرده و با رمز عبور وارد شوید.',true);
+      show('حساب با موفقیت ساخته شد؛ در حال انتقال به فروشگاه…',true);
+      window.setTimeout(()=>{window.location.href='index.html';},800);
     }catch(err){show(translateError(err));}
     finally{setBusy(registerForm,false);}
   });
