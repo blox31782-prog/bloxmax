@@ -119,7 +119,7 @@
     7:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_West.png',
     8:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_East.png',
     9:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Kitsune_Fruit.png',
-    10:'data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23e8f0ff%22/%3E%3Ctext x=%2280%22 y=%22108%22 text-anchor=%22middle%22 font-size=%2288%22%3E%F0%9F%A7%B2%3C/text%3E%3C/svg%3E',
+    10:'https://static.wikia.nocookie.net/roblox-blox-piece/images/2/2f/Magnet_Fruit.png/revision/latest/scale-to-width-down/268?cb=20260905110645',
     11:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Tiger_Fruit.png',
     12:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Yeti_Fruit.png',
     13:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Lightning_Fruit.png',
