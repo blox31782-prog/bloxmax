@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد کاربری | BLOXMAX</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f4fb;--card:#fff;--ink:#1d1533;--mut:#6c6485;--pu:#6a2bd9;--line:#e4def2}
+@media(prefers-color-scheme:dark){:root{--bg:#120d22;--card:#1c1533;--ink:#f1edfb;--mut:#a79dc4;--line:#322a50}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}.wrap{max-width:760px;margin:48px auto;padding:16px}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 12px 36px #0000000a}.brand{font-weight:800;color:var(--pu);text-decoration:none}.muted{color:var(--mut)}.profile{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}.item{background:var(--bg);border-radius:12px;padding:12px}.item small{display:block;color:var(--mut)}.actions{display:flex;gap:10px;flex-wrap:wrap}.btn{border:0;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.primary{background:var(--pu);color:white}.secondary{background:var(--bg);color:var(--ink)}#status{color:var(--mut)}@media(max-width:520px){.profile{grid-template-columns:1fr}.wrap{margin:20px auto}}
+</style>
+</head>
+<body><main class="wrap"><a class="brand" href="index.html">BLOXMAX</a><section class="card"><h1>داشبورد کاربری</h1><p id="status" class="muted">در حال بررسی ورود شما…</p><div id="content" hidden><p>خوش آمدید 👋</p><div class="profile"><div class="item"><small>نام و نام خانوادگی</small><strong id="fullname">—</strong></div><div class="item"><small>شماره موبایل</small><strong id="phone">—</strong></div></div><div class="actions"><a class="btn secondary" href="index.html">بازگشت به فروشگاه</a><button class="btn primary" id="logout">خروج از حساب</button></div></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="src/config.js"></script><script>
+(async()=>{const client=window.supabase.createClient(BLOXYMAX_CONFIG.supabaseUrl,BLOXYMAX_CONFIG.supabaseAnonKey);const status=document.getElementById("status"),content=document.getElementById("content");const {data:{session},error}=await client.auth.getSession();if(error||!session){status.textContent="برای مشاهده داشبورد ابتدا وارد حساب خود شوید.";setTimeout(()=>location.replace("account.html"),1000);return;}const m=session.user.user_metadata||{};document.getElementById("fullname").textContent=[m.first_name,m.last_name].filter(Boolean).join(" ")||m.display_name||"کاربر";document.getElementById("phone").textContent=m.phone_local||m.phone||"—";status.textContent="حساب شما با موفقیت وارد شده است.";content.hidden=false;document.getElementById("logout").addEventListener("click",async()=>{const {error}=await client.auth.signOut();if(error){status.textContent="خروج انجام نشد؛ دوباره تلاش کنید.";return;}location.href="index.html";});})();
+</script></body></html>
