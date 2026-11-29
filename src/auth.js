@@ -87,7 +87,7 @@
       try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
       show('با موفقیت وارد حساب کاربری شدید.',true);
       $('login-password').value='';
-      setTimeout(()=>{window.location.href='index.html';},700);
+      setTimeout(()=>{window.location.href='dashboard.html';},700);
     }catch(err){show(translateError(err));}
     finally{setBusy(loginForm,false);}
   });
@@ -116,7 +116,7 @@
       }
       try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
       show('حساب با موفقیت ساخته شد؛ در حال انتقال به فروشگاه…',true);
-      window.setTimeout(()=>{window.location.href='index.html';},800);
+      window.setTimeout(()=>{window.location.href='dashboard.html';},800);
     }catch(err){show(translateError(err));}
     finally{setBusy(registerForm,false);}
   });
