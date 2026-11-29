@@ -26,6 +26,7 @@
     '.bm-card input,.bm-card textarea{width:100%;padding:11px;border:1px solid var(--line,#ddd);border-radius:10px;background:var(--bg,#fff);color:var(--ink);font:inherit}' +
     '.bm-btn{border:0;border-radius:10px;padding:11px 16px;background:var(--pu,#6a2bd9);color:#fff;font:inherit;font-weight:700;width:100%;margin-top:12px}' +
     '.bm-ghost{border:0;background:none;color:var(--pu,#6a2bd9);font:inherit;padding:10px;cursor:pointer}.bm-close{float:left;border:0;background:none;font-size:24px;color:inherit;cursor:pointer}' +
+    '.bm-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.bm-auth-tabs button{padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit}.bm-auth-tabs button.active{background:var(--pu);color:white;border-color:var(--pu)}' +
     '.bm-note{font-size:12px!important;min-height:20px}.bm-error{color:#c03950!important}.bm-success{color:#16845e!important}.bm-tag{display:inline-block;background:#eee8ff;color:#5b35b5;padding:4px 9px;border-radius:20px;font-size:11px}' +
     '.bm-payinfo{background:var(--bg,#f6f4fb);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;font-size:13px}.bm-order{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:13px}.bm-order small{color:var(--mut)}' +
     '</style>';
@@ -33,13 +34,19 @@
   document.body.insertAdjacentHTML('beforeend',
     '<div class="bm-modal" id="bm-auth"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXYMAX ACCOUNT</div>' +
-      '<h2>ورود / ساخت حساب</h2><p>اطلاعات تماس را وارد کن؛ برای امنیت حساب، لینک ورود به ایمیلت ارسال می‌شود.</p>' +
+      '<h2>حساب کاربری</h2><div class="bm-auth-tabs"><button type="button" id="bm-tab-signup" class="active">ساخت حساب</button><button type="button" id="bm-tab-login">ورود</button></div>' +
+      '<div id="bm-signup-panel"><p>برای ساخت حساب، نام و شماره تلفنت را وارد کن.</p>' +
       '<label>نام</label><input id="bm-first-name" maxlength="60" autocomplete="given-name" placeholder="نام">' +
       '<label>نام خانوادگی</label><input id="bm-last-name" maxlength="60" autocomplete="family-name" placeholder="نام خانوادگی">' +
-      '<label>شماره تلفن</label><input id="bm-phone-auth" type="tel" maxlength="30" autocomplete="tel" placeholder="شماره تماس">' +
-      '<label>ایمیل</label><input id="bm-email" type="email" autocomplete="email" placeholder="name@example.com">' +
+      '<label>شماره تلفن</label><input id="bm-signup-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="مثلاً 09123456789">' +
       '<label>کد امنیتی: <b id="bm-captcha-question"></b></label><input id="bm-captcha-answer" inputmode="numeric" placeholder="پاسخ را وارد کن">' +
-      '<button class="bm-btn" id="bm-auth-submit">ادامه و ورود</button>' +
+      '<button class="bm-btn" id="bm-signup-submit">ثبت‌نام و ارسال کد پیامکی</button></div>' +
+      '<div id="bm-login-panel" hidden><p>برای ورود، شماره تلفن ثبت‌شده را وارد کن.</p>' +
+      '<label>شماره تلفن</label><input id="bm-login-phone" type="tel" maxlength="20" autocomplete="tel" placeholder="شماره تلفن ثبت‌شده">' +
+      '<button class="bm-btn" id="bm-login-submit">ارسال کد ورود پیامکی</button></div>' +
+      '<div id="bm-otp-panel" hidden><p id="bm-otp-message">کد پیامک‌شده را وارد کن.</p>' +
+      '<label>کد تأیید پیامکی</label><input id="bm-sms-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="کد ۶ رقمی">' +
+      '<button class="bm-btn" id="bm-verify-sms">تأیید کد و ورود</button><button class="bm-ghost" id="bm-back-auth">بازگشت</button></div>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
@@ -57,38 +64,22 @@
   );
 
   function open(id) { $(id).classList.add('show'); }
-  let captchaExpected = 0;
-  function newCaptcha() { const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1; captchaExpected=x+y; $('bm-captcha-question').textContent=x+' + '+y+' = ؟'; $('bm-captcha-answer').value=''; }
-  function close(id) { $(id).classList.remove('show'); }
-  document.addEventListener('click', function (e) {
-    const id = e.target && e.target.getAttribute('data-close');
-    if (id) close(id);
-  });
-  function toastSafe(message) {
-    if (typeof window.toast === 'function') window.toast(message);
-    else alert(message);
-  }
-  function showAuth() { say('bm-auth-note', ''); newCaptcha(); open('bm-auth'); }
-  $('bm-auth-submit').onclick = async function () {
-    const clean = (id) => $(id).value.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, '').trim();
-    const firstName=clean('bm-first-name'), lastName=clean('bm-last-name');
-    const phone=clean('bm-phone-auth'), email=clean('bm-email').toLowerCase();
-    if(!firstName||!lastName||!phone||!email) return say('bm-auth-note','نام، نام خانوادگی، شماره تلفن و ایمیل را کامل کن.',true);
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return say('bm-auth-note','ایمیل معتبر وارد کن.',true);
-    if(clean('bm-captcha-answer')!==String(captchaExpected)){newCaptcha();return say('bm-auth-note','پاسخ کد امنیتی درست نیست؛ دوباره امتحان کن.',true);}
-    const button=$('bm-auth-submit'); button.disabled=true;
-    try {
-      const profile={first_name:firstName,last_name:lastName,phone,email};
-      localStorage.setItem('bloxymax_pending_customer',JSON.stringify(profile));
-      const result=await sb.auth.signInWithOtp({email,options:{
-        shouldCreateUser:true,emailRedirectTo:window.location.origin+window.location.pathname,
-        data:{first_name:firstName,last_name:lastName,phone,display_name:firstName+' '+lastName}
-      }});
-      if(result.error) throw result.error;
-      say('bm-auth-note','لینک ورود به '+email+' ارسال شد. روی دکمه داخل ایمیل بزن تا وارد حساب شوی.');
-    } catch(err){say('bm-auth-note',err.message||'ارسال لینک ورود ناموفق بود.',true);}
-    finally{button.disabled=false;}
-  };
+  let captchaExpected=0, authPhone='', authReturnPanel='signup';
+  function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
+  function normalizePhone(value){let p=String(value||'').replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
+  function setAuthTab(tab){authReturnPanel=tab;$('bm-signup-panel').hidden=tab!=='signup';$('bm-login-panel').hidden=tab!=='login';$('bm-otp-panel').hidden=true;$('bm-tab-signup').classList.toggle('active',tab==='signup');$('bm-tab-login').classList.toggle('active',tab==='login');say('bm-auth-note','');if(tab==='signup')newCaptcha();}
+  function showAuth(tab){setAuthTab(tab==='login'?'login':'signup');open('bm-auth');}
+  $('bm-tab-signup').onclick=()=>setAuthTab('signup');$('bm-tab-login').onclick=()=>setAuthTab('login');
+  $('bm-back-auth').onclick=()=>{$('bm-otp-panel').hidden=true;$(authReturnPanel==='signup'?'bm-signup-panel':'bm-login-panel').hidden=false;say('bm-auth-note','');};
+  async function sendSmsCode(flow){try{
+    authPhone=normalizePhone(flow==='signup' ? $('bm-signup-phone').value : $('bm-login-phone').value);
+    if(flow==='signup'){const firstName=$('bm-first-name').value.trim(),lastName=$('bm-last-name').value.trim();if(!firstName||!lastName)throw new Error('نام و نام خانوادگی را کامل وارد کن.');if($('bm-captcha-answer').value.trim()!==String(captchaExpected)){newCaptcha();throw new Error('پاسخ کد امنیتی درست نیست.');}localStorage.setItem('bloxymax_pending_customer',JSON.stringify({first_name:firstName,last_name:lastName,phone:authPhone}));}
+    const result=await sb.auth.signInWithOtp({phone:authPhone,options:{shouldCreateUser:flow==='signup',data:flow==='signup'?{first_name:$('bm-first-name').value.trim(),last_name:$('bm-last-name').value.trim(),display_name:$('bm-first-name').value.trim()+' '+$('bm-last-name').value.trim()}:undefined}});
+    if(result.error)throw result.error;$('bm-signup-panel').hidden=true;$('bm-login-panel').hidden=true;$('bm-otp-panel').hidden=false;$('bm-otp-message').textContent='کد تأیید به شماره '+authPhone+' پیامک شد.';say('bm-auth-note','کد پیامکی را وارد کن.');
+  }catch(err){say('bm-auth-note',err.message||'ارسال کد پیامکی ناموفق بود.',true);}}
+  $('bm-signup-submit').onclick=async function(){this.disabled=true;await sendSmsCode('signup');this.disabled=false;};
+  $('bm-login-submit').onclick=async function(){this.disabled=true;await sendSmsCode('login');this.disabled=false;};
+  $('bm-verify-sms').onclick=async function(){const b=this;b.disabled=true;try{const token=$('bm-sms-code').value.replace(/\D/g,'');if(!/^\d{6}$/.test(token))throw new Error('کد ۶ رقمی پیامک را وارد کن.');const verified=await sb.auth.verifyOtp({phone:authPhone,token,type:'sms'});if(verified.error)throw verified.error;say('bm-auth-note','شماره تأیید شد؛ در حال ورود…');}catch(err){say('bm-auth-note',err.message||'کد تأیید نامعتبر است.',true);}finally{b.disabled=false;}};
 
   async function loadSettings() {
     const result = await sb.from('store_settings').select('payment_card_number,payment_card_holder,payment_note,support_contact').eq('id', 1).maybeSingle();
@@ -152,11 +143,11 @@
     session = (await sb.auth.getSession()).data.session;
     try {
       const pending=JSON.parse(localStorage.getItem('bloxymax_pending_customer')||'null');
-      if(pending&&pending.email&&pending.phone){
-        const saved=await sb.from('customer_profiles').upsert({id:result.data.user.id,email:pending.email,first_name:pending.first_name,last_name:pending.last_name,phone:pending.phone,updated_at:new Date().toISOString()});
-        if(saved.error) throw saved.error;
-        localStorage.removeItem('bloxymax_pending_customer');
-      }
+      const user=result.data.user, phone=user.phone||(pending&&pending.phone)||'';
+      const profile={id:user.id,email:'',display_name:pending?[pending.first_name,pending.last_name].join(' '):(user.user_metadata?.display_name||''),first_name:pending?.first_name||user.user_metadata?.first_name||'',last_name:pending?.last_name||user.user_metadata?.last_name||'',phone};
+      const saved=await sb.from('profiles').upsert(profile);
+      if(saved.error) throw saved.error;
+      if(pending) localStorage.removeItem('bloxymax_pending_customer');
     } catch(profileError){console.warn('Customer profile save failed',profileError);toastSafe('ورود انجام شد؛ ذخیره اطلاعات تماس ناموفق بود: '+profileError.message);}
 
     if (pendingProduct != null && typeof cart !== 'undefined') {
@@ -260,7 +251,7 @@
     const user = (await sb.auth.getUser()).data.user;
     const profileResult=await sb.from('profiles').select('first_name,last_name,phone').eq('id',user.id).maybeSingle();
     const profile=profileResult.data||{};
-    $('bm-account-email').textContent=[profile.first_name,profile.last_name,user.email,profile.phone].filter(Boolean).join(' · ');
+    $('bm-account-email').textContent=[profile.first_name,profile.last_name,user.phone||profile.phone].filter(Boolean).join(' · ');
     $('bm-order-history').textContent = 'در حال دریافت سفارش‌ها…';
     open('bm-account');
     loadCustomerTickets(user.id);
