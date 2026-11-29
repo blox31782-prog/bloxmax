@@ -9,7 +9,7 @@
 <section class="login" id="login"><h1>ورود مدیر</h1><p>ایمیل حساب مالک (owner) را وارد کن؛ کد یک‌بارمصرف برایت ایمیل می‌شود.</p>
 <input id="email" type="email" autocomplete="email" placeholder="ایمیل مدیر">
 <input id="otp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="کد ۶ رقمی ایمیل" hidden>
-<button id="send">ارسال کد ورود</button><p id="msg" role="status"></p></section>
+<button id="send">ارسال کد ورود</button><button id="resend" type="button" hidden>ارسال دوباره کد</button><p id="msg" role="status"></p></section>
 <section id="app" hidden>
 <div class="dashhead"><div><h1>داشبورد مدیریت</h1><small id="who" class="muted"></small></div><button id="logout" class="danger">خروج</button></div>
 <div class="cards"><article><small>سفارش‌های در انتظار</small><strong id="newCount">۰</strong></article><article><small>همه سفارش‌ها</small><strong id="allCount">۰</strong></article><article><small>وضعیت اتصال</small><strong>متصل</strong></article></div>
