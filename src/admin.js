@@ -201,7 +201,11 @@
     submit.disabled=true;
     try{
       const {data,error}=await sb.functions.invoke('admin-staff',{body:{action:'create',email,password,display_name,role,color}});
-      if(error)throw error;
+      if(error){
+        let detail=error.message||'خطای نامشخص';
+        try{const response=error.context;const payload=response&&typeof response.json==='function'?await response.json():null;if(payload&&payload.error)detail=payload.error;}catch(_){}
+        throw new Error(detail);
+      }
       if(data&&data.error)throw new Error(data.error);
       status.textContent='ادمین ساخته شد. اطلاعات ورود را امن به خود کاربر بده و از او بخواه بعد از ورود رمز را تغییر دهد.';
       $('staff-create-form').reset();
