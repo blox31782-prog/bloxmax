@@ -68,7 +68,7 @@
   async function loadProducts() {
     const {data,error}=await sb.from('products').select('*').order('id');
     if(error)return msg('خطا در دریافت محصولات: '+error.message,true);
-    $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><select data-p-category="'+p.id+'"><option '+(p.category==='معمولی'?'selected':'')+'>معمولی</option><option '+(p.category==='نادر'?'selected':'')+'>نادر</option><option '+(p.category==='افسانه‌ای'?'selected':'')+'>افسانه‌ای</option></select></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-image="'+p.id+'" value="'+esc(p.image_url||'')+'" placeholder="https://..."></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">غیرفعال</button></td></tr>').join('') || '<tr><td colspan="8">محصولی ثبت نشده است.</td></tr>';
+    $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><select data-p-category="'+p.id+'"><option '+(p.category==='معمولی'?'selected':'')+'>معمولی</option><option '+(p.category==='نادر'?'selected':'')+'>نادر</option><option '+(p.category==='افسانه‌ای'?'selected':'')+'>افسانه‌ای</option></select></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-image="'+p.id+'" value="'+esc(p.image_url||'')+'" placeholder="https://..."></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">غیرفعال</button></td></tr>').join('') || '<tr><td colspan="9">محصولی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-p-save]').forEach(b=>b.onclick=async()=>{
       const id=Number(b.dataset.pSave);
       const payload={name:document.querySelector('[data-p-name="'+id+'"]').value.trim(),description:document.querySelector('[data-p-desc="'+id+'"]').value.trim(),category:document.querySelector('[data-p-category="'+id+'"]').value,price:Number(document.querySelector('[data-p-price="'+id+'"]').value),image_url:document.querySelector('[data-p-image="'+id+'"]').value.trim(),active:document.querySelector('[data-p-active="'+id+'"]').checked};
@@ -163,11 +163,48 @@
     if(error)msg('ساخت کد ناموفق بود: '+(error.code==='23505'?'این کد قبلاً وجود دارد.':error.message),true);
     else{$('discount-form').reset();$('d-active').checked=true;$('d-min').value='0';msg('کد تخفیف در دیتابیس ذخیره شد.');await loadDiscounts();}
   };
+  function staffPhoneCandidates(value){
+    const digits=String(value||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,'');
+    if(!digits) return null;
+    let local=digits, intl=digits;
+    if(digits.startsWith('0098')){intl=digits.slice(2);local='0'+digits.slice(4);}
+    else if(digits.startsWith('98')){intl=digits;local='0'+digits.slice(2);}
+    else if(digits.startsWith('0')){intl='98'+digits.slice(1);}
+    else if(digits.length===10&&digits.startsWith('9')){local='0'+digits;intl='98'+digits;}
+    if(!/^09\d{9}$/.test(local)) return null;
+    return {local,intl,email:'p'+intl+'@bloxmax.invalid'};
+  }
+  $('staff-add-form').onsubmit=async(e)=>{
+    e.preventDefault();
+    $('staff-add-msg').textContent='در حال جست‌وجو…';$('staff-add-results').innerHTML='';
+    const phone=staffPhoneCandidates($('staff-add-phone').value),role=$('staff-add-role').value;
+    if(!phone){$('staff-add-msg').textContent='شماره موبایل ایران معتبر وارد کن.';return;}
+    try{
+      const [byPhone,byEmail]=await Promise.all([
+        sb.from('profiles').select('id,email,display_name,phone,role,active').in('phone',[phone.local,phone.intl,'+ '+phone.intl]),
+        sb.from('profiles').select('id,email,display_name,phone,role,active').eq('email',phone.email)
+      ]);
+      if(byPhone.error)throw byPhone.error;if(byEmail.error)throw byEmail.error;
+      const users=[...(byPhone.data||[]),...(byEmail.data||[])].filter((u,i,a)=>a.findIndex(x=>x.id===u.id)===i);
+      if(!users.length){$('staff-add-msg').textContent='حسابی با این شماره پیدا نشد. از شخص بخواه اول در سایت ثبت‌نام کند و رمز عبورش را خودش تنظیم کند.';return;}
+      $('staff-add-msg').textContent='حساب پیدا شد؛ دسترسی موردنظر را فعال کن.';
+      $('staff-add-results').innerHTML=users.map(u=>'<article><div><strong>'+esc(u.display_name||u.phone||u.email||'حساب کاربری')+'</strong><small>'+esc(u.phone||'')+' · '+esc(u.email||'')+' · '+esc(u.role)+'</small></div><button type="button" data-grant-staff="'+esc(u.id)+'">اعطای دسترسی</button></article>').join('');
+      document.querySelectorAll('[data-grant-staff]').forEach(btn=>btn.onclick=async()=>{
+        btn.disabled=true;
+        const {error}=await sb.from('profiles').update({role,active:true}).eq('id',btn.dataset.grantStaff);
+        btn.disabled=false;
+        if(error){$('staff-add-msg').textContent='اعطای دسترسی ناموفق بود: '+error.message;return;}
+        $('staff-add-msg').textContent='دسترسی ادمین فعال شد. کاربر با رمز خودش وارد پنل می‌شود.';
+        $('staff-add-results').innerHTML='';
+        await loadStaff();
+      });
+    }catch(err){$('staff-add-msg').textContent=err.message||'جست‌وجوی کاربر ناموفق بود.';}
+  };
   async function loadStaff() {
-    const {data,error}=await sb.from('profiles').select('id,email,display_name,role,active').neq('role','customer').order('created_at',{ascending:true});
+    const {data,error}=await sb.from('profiles').select('id,email,display_name,phone,role,active').neq('role','customer').order('created_at',{ascending:true});
     if(error)return msg('خطا در دریافت مدیران: '+error.message,true);
     $('staffCount').textContent=(data||[]).length.toLocaleString('fa-IR');
-    $('staff').innerHTML=(data||[]).map(p=>'<tr data-staff-row data-search="'+esc((p.email||'')+' '+p.id).toLowerCase()+'" data-active-state="'+(p.active?'active':'inactive')+'"><td><strong>'+esc(p.display_name||p.email||'بدون نام')+'</strong><small class="staff-email">'+esc(p.email||'')+'</small></td><td><code>'+esc(p.id)+'</code></td><td><select data-role="'+p.id+'"><option value="owner" '+(p.role==='owner'?'selected':'')+'>مالک</option><option value="support" '+(p.role==='support'?'selected':'')+'>پشتیبانی</option><option value="service" '+(p.role==='service'?'selected':'')+'>اجرا</option><option value="orders" '+(p.role==='orders'?'selected':'')+'>سفارش‌ها</option><option value="finance" '+(p.role==='finance'?'selected':'')+'>مالی</option></select></td><td><label class="status-toggle"><input type="checkbox" data-active="'+p.id+'" '+(p.active?'checked':'')+'><span>'+(p.active?'فعال':'غیرفعال')+'</span></label></td><td><button data-staff-save="'+p.id+'">ذخیره تغییرات</button></td></tr>').join('')||'<tr><td colspan="5" class="empty-state">هنوز حساب مدیریتی ثبت نشده است.</td></tr>';
+    $('staff').innerHTML=(data||[]).map(p=>'<tr data-staff-row data-search="'+esc((p.email||'')+' '+(p.phone||'')+' '+p.id).toLowerCase()+'" data-active-state="'+(p.active?'active':'inactive')+'"><td><strong>'+esc(p.display_name||p.email||'بدون نام')+'</strong><small class="staff-email">'+esc(p.phone||'')+' · '+esc(p.email||'')+'</small></td><td><code>'+esc(p.id)+'</code></td><td><select data-role="'+p.id+'"><option value="owner" '+(p.role==='owner'?'selected':'')+'>مالک</option><option value="support" '+(p.role==='support'?'selected':'')+'>پشتیبانی</option><option value="service" '+(p.role==='service'?'selected':'')+'>اجرا</option><option value="orders" '+(p.role==='orders'?'selected':'')+'>سفارش‌ها</option><option value="finance" '+(p.role==='finance'?'selected':'')+'>مالی</option></select></td><td><label class="status-toggle"><input type="checkbox" data-active="'+p.id+'" '+(p.active?'checked':'')+'><span>'+(p.active?'فعال':'غیرفعال')+'</span></label></td><td><button data-staff-save="'+p.id+'">ذخیره تغییرات</button></td></tr>').join('')||'<tr><td colspan="5" class="empty-state">هنوز حساب مدیریتی ثبت نشده است.</td></tr>';
     const filterStaff=()=>{const q=$('staff-search').value.trim().toLowerCase(),f=$('staff-filter').value;document.querySelectorAll('[data-staff-row]').forEach(row=>{row.hidden=!(row.dataset.search.includes(q)&&(f==='all'||row.dataset.activeState===f));});};
     $('staff-search').oninput=filterStaff;$('staff-filter').onchange=filterStaff;
     document.querySelectorAll('[data-staff-save]').forEach(b=>b.onclick=async()=>{
