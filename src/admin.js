@@ -188,6 +188,31 @@
     if(!/^09\d{9}$/.test(local)) return null;
     return {local,intl,email:'p'+intl+'@bloxmax.invalid'};
   }
+  $('staff-create-form').onsubmit=async(e)=>{
+    e.preventDefault();
+    const email=$('staff-create-email').value.trim().toLowerCase();
+    const display_name=$('staff-create-name').value.trim();
+    const password=$('staff-create-password').value;
+    const role=$('staff-create-role').value;
+    const color=$('staff-create-color').value;
+    const status=$('staff-create-msg');
+    status.textContent='در حال ساخت حساب…';
+    const submit=$('staff-create-form').querySelector('button[type="submit"]');
+    submit.disabled=true;
+    try{
+      const {data,error}=await sb.functions.invoke('admin-staff',{body:{action:'create',email,password,display_name,role,color}});
+      if(error)throw error;
+      if(data&&data.error)throw new Error(data.error);
+      status.textContent='ادمین ساخته شد. اطلاعات ورود را امن به خود کاربر بده و از او بخواه بعد از ورود رمز را تغییر دهد.';
+      $('staff-create-form').reset();
+      $('staff-create-color').value='#7c3aed';
+      await loadStaff();
+    }catch(err){
+      status.textContent='ساخت ادمین ناموفق بود: '+(err.message||'خطای نامشخص');
+    }finally{
+      submit.disabled=false;
+    }
+  };
   $('staff-add-form').onsubmit=async(e)=>{
     e.preventDefault();
     $('staff-add-msg').textContent='در حال جست‌وجو…';$('staff-add-results').innerHTML='';
