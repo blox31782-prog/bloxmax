@@ -68,10 +68,10 @@
   async function loadProducts() {
     const {data,error}=await sb.from('products').select('*').order('id');
     if(error)return msg('خطا در دریافت محصولات: '+error.message,true);
-    $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><select data-p-category="'+p.id+'"><option '+(p.category==='معمولی'?'selected':'')+'>معمولی</option><option '+(p.category==='نادر'?'selected':'')+'>نادر</option><option '+(p.category==='افسانه‌ای'?'selected':'')+'>افسانه‌ای</option></select></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-image="'+p.id+'" value="'+esc(p.image_url||'')+'" placeholder="https://..."></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">غیرفعال</button></td></tr>').join('') || '<tr><td colspan="9">محصولی ثبت نشده است.</td></tr>';
+    $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><select data-p-category="'+p.id+'"><option '+(p.category==='معمولی'?'selected':'')+'>معمولی</option><option '+(p.category==='نادر'?'selected':'')+'>نادر</option><option '+(p.category==='افسانه‌ای'?'selected':'')+'>افسانه‌ای</option></select></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-image="'+p.id+'" value="'+esc(p.image_url||'')+'" placeholder="https://..."></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><label class="status-toggle"><input data-p-available="'+p.id+'" type="checkbox" '+(p.available!==false?'checked':'')+'><span>'+(p.available!==false?'موجود':'ناموجود')+'</span></label></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">غیرفعال</button></td></tr>').join('') || '<tr><td colspan="9">محصولی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-p-save]').forEach(b=>b.onclick=async()=>{
       const id=Number(b.dataset.pSave);
-      const payload={name:document.querySelector('[data-p-name="'+id+'"]').value.trim(),description:document.querySelector('[data-p-desc="'+id+'"]').value.trim(),category:document.querySelector('[data-p-category="'+id+'"]').value,price:Number(document.querySelector('[data-p-price="'+id+'"]').value),image_url:document.querySelector('[data-p-image="'+id+'"]').value.trim(),active:document.querySelector('[data-p-active="'+id+'"]').checked};
+      const payload={name:document.querySelector('[data-p-name="'+id+'"]').value.trim(),description:document.querySelector('[data-p-desc="'+id+'"]').value.trim(),category:document.querySelector('[data-p-category="'+id+'"]').value,price:Number(document.querySelector('[data-p-price="'+id+'"]').value),image_url:document.querySelector('[data-p-image="'+id+'"]').value.trim(),active:document.querySelector('[data-p-active="'+id+'"]').checked,available:document.querySelector('[data-p-available="'+id+'"]').checked};
       if(!payload.name||!Number.isSafeInteger(payload.price)||payload.price<0)return msg('نام و قیمت معتبر وارد کن.',true);
       const {error}=await sb.from('products').update(payload).eq('id',id);
       if(error)msg(error.message,true);else{msg('محصول ذخیره شد.');await loadProducts();}
@@ -86,7 +86,7 @@
     e.preventDefault();
     const name=$('p-name').value.trim(),description=$('p-desc').value.trim(),category=$('p-category').value,image_url=$('p-image').value.trim(),price=Number($('p-price').value);
     if(!name||!Number.isSafeInteger(price)||price<0)return msg('نام و قیمت معتبر وارد کن.',true);
-    const {error}=await sb.from('products').insert({name,description,category,image_url,price,active:$('p-active').checked});
+    const {error}=await sb.from('products').insert({name,description,category,image_url,price,active:$('p-active').checked,available:$('p-available').checked});
     if(error)msg(error.message,true);else{$('product-form').reset();$('p-active').checked=true;msg('محصول جدید اضافه شد.');await loadProducts();}
   };
   async function loadTickets() {
