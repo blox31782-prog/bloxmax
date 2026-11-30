@@ -152,7 +152,7 @@
   };
   async function loadCatalog() {
     if (typeof P === 'undefined') return;
-    const result = await sb.from('products').select('id,name,description,category,price,active,image_url').eq('active', true).order('id');
+    const result = await sb.from('products').select('id,name,description,category,price,active,available,image_url').eq('active', true).order('id');
     if (result.error || !result.data) return;
     const activeIds = new Set();
     const colors = { 'معمولی':'#6b7280', 'نادر':'#2f6bff', 'افسانه‌ای':'#e0a100' };
@@ -165,6 +165,7 @@
         P.push(item);
       }
       item.n = row.name;
+      item.available = row.available !== false;
       item.pr = Number(row.price);
       item.c = row.category || 'معمولی';
       item.col = colors[item.c] || colors['معمولی'];
@@ -176,7 +177,7 @@
       const list = P.filter(function (p) { return (cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q)); });
       const html = list.map(function (p) {
         const image = (String(p.im).startsWith('https://') || String(p.im).startsWith('data:image/png;base64,') || String(p.im).startsWith('data:image/svg+xml')) ? p.im : placeholder;
-        return '<div class="p"><div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '" loading="lazy" decoding="async"></div><h3>' + escapeHtml(p.n) + '</h3><small>' + escapeHtml(p.en || '') + '</small><span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span><div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div><button class="add" data-i="' + Number(p.id) + '">افزودن به سبد</button></div>';
+        return '<div class="p"><div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '" loading="lazy" decoding="async"></div><h3>' + escapeHtml(p.n) + '</h3><small>' + escapeHtml(p.en || '') + '</small><span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span><span class="stock ' + (p.available===false?'out':'in') + '">' + (p.available===false?'ناموجود':'موجود') + '</span><div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div><button class="add" data-i="' + Number(p.id) + '" ' + (p.available===false?'disabled':'') + '>' + (p.available===false?'ناموجود':'افزودن به سبد') + '</button></div>';
       }).join('');
       $('g').innerHTML = html || '<div class="empty">محصولی برای نمایش وجود ندارد.</div>';
     };
@@ -277,6 +278,7 @@
       const products = ids.map(function (id) {
         const p = typeof P !== 'undefined' && P.find(function (item) { return String(item.id) === String(id); });
         if (!p) throw new Error('یکی از محصولات سبد خرید پیدا نشد.');
+        if (p.available === false) throw new Error('یکی از میوه‌های سبد خرید ناموجود شده است؛ آن را از سبد حذف کن.');
         return { product_id: String(p.id), product_name: p.n, quantity: Number(cartObject[id]), unit_price: Number(p.pr) };
       });
       const total = products.reduce(function (sum, item) { return sum + item.quantity * item.unit_price; }, 0);
