@@ -49,13 +49,13 @@
     currentRole = data.role;
     $('login').hidden = true; $('app').hidden = false;
     $('who').textContent = (data.phone || currentUser.email || '') + ' · ' + (data.display_name || data.role);
-    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : currentRole === 'support' ? ['tickets'] : ['orders'];
+    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : currentRole === 'support' ? ['orders','tickets'] : ['orders'];
     document.querySelectorAll('[data-tab]').forEach(button => { button.hidden = !allowedTabs.includes(button.dataset.tab); });
     document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = !allowedTabs.includes(panel.dataset.panel); });
     if (currentRole === 'owner') {
       await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers(), loadDiscounts()]);
     } else if (currentRole === 'support') {
-      await loadTickets();
+      await Promise.all([loadOrders(), loadTickets()]);
     } else {
       await loadOrders();
     }
@@ -68,7 +68,7 @@
     const rows = data || [];
     $('newCount').textContent = rows.filter(x => x.status === 'awaiting_review').length.toLocaleString('fa-IR');
     $('allCount').textContent = rows.length.toLocaleString('fa-IR');
-    $('orders').innerHTML = rows.map(o => '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.roblox_username)+'<br>'+esc(o.phone)+'</td><td>'+esc((o.items||[]).map(x=>x.product_name+' × '+x.quantity).join('، '))+'</td><td>'+money(o.total_amount)+'</td><td><select data-order-status="'+esc(o.id)+'"><option value="awaiting_review" '+(o.status==='awaiting_review'?'selected':'')+'>در انتظار بررسی</option><option value="in_progress" '+(o.status==='in_progress'?'selected':'')+'>در حال انجام</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>تکمیل‌شده</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>ردشده</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>لغوشده</option></select></td><td>'+(o.receipt_path?'<button data-receipt="'+esc(o.receipt_path)+'">نمایش رسید</button>':'—')+'</td><td>'+(currentRole==='finance'?'—':'<button data-save-order="'+esc(o.id)+'">ذخیره</button>')+'</td></tr>').join('') || '<tr><td colspan="7">هنوز سفارشی ثبت نشده است.</td></tr>';
+    $('orders').innerHTML = rows.map(o => '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.roblox_username)+'<br>'+esc(o.phone)+'</td><td>'+esc((o.items||[]).map(x=>x.product_name+' × '+x.quantity).join('، '))+'</td><td>'+money(o.total_amount)+'</td><td><select data-order-status="'+esc(o.id)+'"><option value="awaiting_review" '+(o.status==='awaiting_review'?'selected':'')+'>در انتظار بررسی</option><option value="in_progress" '+(o.status==='in_progress'?'selected':'')+'>در حال انجام</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>تکمیل‌شده</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>ردشده</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>لغوشده</option></select></td><td>'+(o.receipt_path?'<button data-receipt="'+esc(o.receipt_path)+'">نمایش رسید</button>':'—')+'</td><td>'+(currentRole==='finance'||currentRole==='support'?'—':'<button data-save-order="'+esc(o.id)+'">ذخیره</button>')+'</td></tr>').join('') || '<tr><td colspan="7">هنوز سفارشی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-save-order]').forEach((b)=>b.onclick=async()=>{
       const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
@@ -106,7 +106,7 @@
   async function loadTickets() {
     const {data,error}=await sb.from('tickets').select('*').order('created_at',{ascending:false}).limit(300);
     if(error)return msg('خطا در دریافت تیکت‌ها: '+error.message,true);
-    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button> <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button></td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
+    $('tickets').innerHTML=(data||[]).map(t=>'<tr><td>'+esc(t.id)+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button>'+(currentRole==='owner'?' <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button>':'')+'</td></tr>').join('')||'<tr><td colspan="5">تیکتی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
     document.querySelectorAll('[data-ticket-delete]').forEach(b=>b.onclick=async()=>{
       if(!confirm('این تیکت و تمام پیام‌های داخل آن برای همیشه حذف شود؟')) return;
