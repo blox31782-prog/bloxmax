@@ -205,7 +205,7 @@
       $('staff-add-results').innerHTML=users.map(u=>'<article><div><strong>'+esc(u.display_name||u.phone||u.email||'حساب کاربری')+'</strong><small>'+esc(u.phone||'')+' · '+esc(u.email||'')+' · '+esc(u.role)+'</small></div><button type="button" data-grant-staff="'+esc(u.id)+'">اعطای دسترسی</button></article>').join('');
       document.querySelectorAll('[data-grant-staff]').forEach(btn=>btn.onclick=async()=>{
         btn.disabled=true;
-        const {error}=await sb.from('profiles').update({role,active:true}).eq('id',btn.dataset.grantStaff);
+        const {error}=await sb.functions.invoke('admin-staff',{body:{action:'set_role',user_id:btn.dataset.grantStaff,role,active:true}});
         btn.disabled=false;
         if(error){$('staff-add-msg').textContent='اعطای دسترسی ناموفق بود: '+error.message;return;}
         $('staff-add-msg').textContent='دسترسی ادمین فعال شد. کاربر با رمز خودش وارد پنل می‌شود.';
@@ -225,7 +225,7 @@
       const id=b.dataset.staffSave;
       if(id===currentUser.id && (document.querySelector('[data-role="'+id+'"]').value!=='owner' || !document.querySelector('[data-active="'+id+'"]').checked))return msg('نقش یا وضعیت حساب مالک فعلی را از این صفحه تغییر نده.',true);
       const payload={role:document.querySelector('[data-role="'+id+'"]').value,active:document.querySelector('[data-active="'+id+'"]').checked};
-      const {error}=await sb.from('profiles').update(payload).eq('id',id);
+      const {error}=await sb.functions.invoke('admin-staff',{body:{action:'set_role',user_id:id,role:payload.role,active:payload.active}});
       if(error)msg(error.message,true);else{msg('دسترسی کاربر ذخیره شد.');await loadStaff();}
     });
   }
