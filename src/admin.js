@@ -9,6 +9,7 @@
   if (!window.supabase || !C.supabaseUrl || !C.supabaseAnonKey) { msg('تنظیمات اتصال Supabase پیدا نشد.', true); return; }
   const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
   let currentUser = null;
+  let currentRole = 'customer';
   let activeTab = 'orders';
   let activeTicketId = null;
   const OWNER_EMAIL = 'ffffmikail@gmail.com';
@@ -19,33 +20,46 @@
   }
 
   $('send').onclick = async function () {
-    const phone = normalizeDigits($('phone').value);
+    const phone = staffPhoneCandidates($('phone').value);
     const password = $('password').value;
-    if (phone !== OWNER_PHONE) return msg('شماره موبایل مدیر اصلی صحیح نیست.', true);
+    if (!phone) return msg('شماره موبایل معتبر وارد کن.', true);
     if (!password) return msg('رمز عبور را وارد کن.', true);
     $('send').disabled = true;
     try {
-      const { data, error } = await sb.auth.signInWithPassword({ email: OWNER_EMAIL, password });
+      const email = phone.local === OWNER_PHONE ? OWNER_EMAIL : phone.email;
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
       currentUser = data.user;
       await authorizeAndOpen();
     } catch (e) {
-      msg(e.message || 'ورود ناموفق بود. ایمیل و رمز را بررسی کن.', true);
+      msg(e.message || 'شماره موبایل یا رمز عبور نادرست است.', true);
     } finally {
       $('send').disabled = false;
     }
   };
 
   async function authorizeAndOpen() {
-    const { data, error } = await sb.from('profiles').select('role,active,display_name').eq('id', currentUser.id).single();
-    if (error || !data || !data.active || data.role !== 'owner') {
+    const { data, error } = await sb.from('profiles').select('role,active,display_name,phone').eq('id', currentUser.id).single();
+    const permitted = ['owner','support','service','orders','finance'];
+    if (error || !data || !data.active || !permitted.includes(data.role)) {
       await sb.auth.signOut();
       currentUser = null;
-      throw new Error('این حساب دسترسی مدیر اصلی ندارد. ابتدا حساب را در بخش مدیران به نقش owner ارتقا بده.');
+      throw new Error('این حساب دسترسی پنل مدیریت ندارد یا غیرفعال است.');
     }
+    currentRole = data.role;
     $('login').hidden = true; $('app').hidden = false;
-    $('who').textContent = OWNER_PHONE + ' · ' + (data.display_name || 'مدیر');
-    await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers(), loadDiscounts()]);
+    $('who').textContent = (data.phone || currentUser.email || '') + ' · ' + (data.display_name || data.role);
+    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : currentRole === 'support' ? ['tickets'] : ['orders'];
+    document.querySelectorAll('[data-tab]').forEach(button => { button.hidden = !allowedTabs.includes(button.dataset.tab); });
+    document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = !allowedTabs.includes(panel.dataset.panel); });
+    if (currentRole === 'owner') {
+      await Promise.all([loadOrders(), loadProducts(), loadTickets(), loadSettings(), loadStaff(), loadCustomers(), loadDiscounts()]);
+    } else if (currentRole === 'support') {
+      await loadTickets();
+    } else {
+      await loadOrders();
+    }
+    showTab(allowedTabs[0]);
     subscribe();
   }
   async function loadOrders() {
@@ -181,7 +195,7 @@
     if(!phone){$('staff-add-msg').textContent='شماره موبایل ایران معتبر وارد کن.';return;}
     try{
       const [byPhone,byEmail]=await Promise.all([
-        sb.from('profiles').select('id,email,display_name,phone,role,active').in('phone',[phone.local,phone.intl,'+ '+phone.intl]),
+        sb.from('profiles').select('id,email,display_name,phone,role,active').in('phone',[phone.local,phone.intl,'+'+phone.intl]),
         sb.from('profiles').select('id,email,display_name,phone,role,active').eq('email',phone.email)
       ]);
       if(byPhone.error)throw byPhone.error;if(byEmail.error)throw byEmail.error;
