@@ -9,6 +9,21 @@
     el.textContent = message || '';
     el.className = 'bm-note ' + (error ? 'bm-error' : 'bm-success');
   };
+  function toastSafe(message) {
+    if (typeof window.toast === 'function') { window.toast(String(message || '')); return; }
+    let el = document.getElementById('bm-safe-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'bm-safe-toast';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:fixed;z-index:9999;bottom:22px;left:50%;transform:translateX(-50%);max-width:calc(100% - 32px);padding:12px 18px;border-radius:12px;background:#211536;color:#fff;box-shadow:0 8px 30px #0004;font:14px/1.6 inherit;text-align:center;display:none';
+      document.body.appendChild(el);
+    }
+    el.textContent = String(message || '');
+    el.style.display = 'block';
+    clearTimeout(el._hideTimer);
+    el._hideTimer = window.setTimeout(() => { el.style.display = 'none'; }, 4000);
+  }
   if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
 
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
