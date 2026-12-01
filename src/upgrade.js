@@ -165,6 +165,7 @@
         P.push(item);
       }
       item.n = row.name;
+      item.description = row.description || '';
       item.available = row.available !== false;
       item.pr = Number(row.price);
       item.c = row.category || 'معمولی';
@@ -184,7 +185,8 @@
         return '<div class="p">' + (service ? '' : '<div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '" loading="lazy" decoding="async"></div>') +
           '<h3>' + escapeHtml(p.n) + '</h3>' + (service ? '' : '<small>' + escapeHtml(p.en || '') + '</small>') +
           (service ? '' : '<span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span>') +
-          '<small class="product-desc">' + escapeHtml(p.description || '') + '</small>' +\n          '<span class="stock ' + (p.available===false?'out':'in') + '">' + (p.available===false?'ناموجود':'موجود') + '</span>' +
+          '<small class="product-desc">' + escapeHtml(p.description || '') + '</small>' +
+          '<span class="stock ' + (p.available===false?'out':'in') + '">' + (p.available===false?'ناموجود':'موجود') + '</span>' +
           '<div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div>' +
           '<button class="add" data-i="' + Number(p.id) + '" ' + (p.available===false?'disabled':'') + '>' + (p.available===false?'ناموجود':'افزودن به سبد') + '</button></div>';
       };
