@@ -260,6 +260,20 @@
       if (typeof originalGrid === 'function') originalGrid.call($('g'), e);
     };
   }
+  // Services are rendered in a separate grid, so delegate their add-to-cart clicks too.
+  if ($('services-g')) {
+    $('services-g').onclick = function (e) {
+      const button = e.target.closest('[data-i]');
+      if (!button || button.disabled) return;
+      if (!session) {
+        pendingProduct = button.dataset.i;
+        showAuth('login');
+        say('bm-auth-note', 'پس از ورود، خدمت انتخابی به سبد خرید اضافه می‌شود.');
+        return;
+      }
+      if (typeof originalGrid === 'function') originalGrid.call($('g'), e);
+    };
+  }
   if ($('pay')) {
     $('pay').onclick = async function () {
       if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
