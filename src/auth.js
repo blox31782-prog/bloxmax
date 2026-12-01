@@ -37,14 +37,15 @@
     if(m.includes('rate limit')) return 'تعداد تلاش زیاد است. کمی بعد دوباره امتحان کنید.';
     return 'عملیات انجام نشد. لطفاً اطلاعات را بررسی کنید و دوباره تلاش کنید.';
   }
-  async function saveCustomerProfile(user) {
+  async function saveCustomerProfile(user, usernameOverride) {
     if (!user) return;
     const meta = user.user_metadata || {};
     const phone = meta.phone_local || meta.phone || '';
+    const username = String(usernameOverride || meta.username || '').toLowerCase();
     const first = meta.first_name || '';
     const last = meta.last_name || '';
     const display = meta.display_name || (first + ' ' + last).trim();
-    const profile = { id: user.id, email: user.email || '', display_name: display, first_name: first, last_name: last, phone };
+    const profile = { id: user.id, email: user.email || '', display_name: display, first_name: first, last_name: last, phone, username };
     const [mainProfile, customerProfile] = await Promise.all([
       client.from('profiles').upsert(profile),
       client.from('customer_profiles').upsert({ id: user.id, email: user.email || '', first_name: first, last_name: last, phone })
@@ -74,6 +75,8 @@
 
   loginForm.addEventListener('submit',async e=>{
     e.preventDefault();clearNotice();
+    const username=$('login-username').value.trim().toLowerCase();
+    if(!/^[a-z0-9_]{3,20}$/.test(username))return show('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.');
     let phone;
     try{phone=iranPhone($('login-phone').value);}catch(err){return show(err.message);}
     const password=$('login-password').value;
@@ -84,11 +87,20 @@
     try{
       const {data,error}=await client.auth.signInWithPassword({email:accountEmail(phone.e164),password});
       if(error)throw error;
-      try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
+      const {data:profile,error:profileError}=await client.from('profiles').select('username,phone').eq('id',data.user.id).maybeSingle();
+      if(profileError||!profile)throw new Error('دریافت اطلاعات حساب انجام نشد؛ دوباره تلاش کنید.');
+      const profilePhone=digits(profile.phone||'').replace(/\D/g,'');
+      if(profilePhone && profilePhone!==phone.local){await client.auth.signOut();throw new Error('شماره تلفن با حساب مطابقت ندارد.');}
+      if(profile.username && String(profile.username).toLowerCase()!==username){await client.auth.signOut();throw new Error('نام کاربری با این شماره و رمز عبور مطابقت ندارد.');}
+      if(!profile.username){
+        const {error:updateError}=await client.from('profiles').update({username}).eq('id',data.user.id);
+        if(updateError){await client.auth.signOut();throw updateError;}
+      }
+      try { await saveCustomerProfile(data.user,username); } catch(profileError) { console.warn('Profile sync failed', profileError); }
       show('با موفقیت وارد حساب کاربری شدید.',true);
       $('login-password').value='';
       setTimeout(()=>{window.location.href='dashboard.html';},700);
-    }catch(err){show(translateError(err));}
+    }catch(err){show(err && err.message && !err.code ? err.message : translateError(err));}
     finally{setBusy(loginForm,false);}
   });
 
@@ -96,9 +108,11 @@
     e.preventDefault();clearNotice();
     let phone;
     try{phone=iranPhone($('register-phone').value);}catch(err){return show(err.message);}
+    const username=$('register-username').value.trim().toLowerCase();
     const first=$('first-name').value.trim(),last=$('last-name').value.trim();
     const password=$('register-password').value,confirm=$('confirm-password').value;
     const answer=digits($('captcha-answer').value).trim();
+    if(!/^[a-z0-9_]{3,20}$/.test(username))return show('نام کاربری باید ۳ تا ۲۰ حرف انگلیسی، عدد یا _ باشد.');
     if(!first||!last)return show('نام و نام خانوادگی را وارد کنید.');
     if(password.length<8)return show('رمز عبور باید حداقل ۸ کاراکتر باشد.');
     if(password!==confirm)return show('رمز عبور و تکرار آن یکسان نیستند.');
@@ -107,14 +121,14 @@
     try{
       const {data,error}=await client.auth.signUp({
         email:accountEmail(phone.e164),password,
-        options:{data:{first_name:first,last_name:last,phone_local:phone.local,phone:phone.local,display_name:first+' '+last}}
+        options:{data:{username,first_name:first,last_name:last,phone_local:phone.local,phone:phone.local,display_name:first+' '+last}}
       });
       if(error)throw error;
       if(!data.session){
         show('حساب ساخته شد، اما ورود خودکار فعال نشد. تنظیم تأیید ایمیل Supabase باید خاموش باشد؛ سپس با شماره و رمز وارد شوید.');
         return;
       }
-      try { await saveCustomerProfile(data.user); } catch(profileError) { console.warn('Profile sync failed', profileError); }
+      try { await saveCustomerProfile(data.user,username); } catch(profileError) { console.warn('Profile sync failed', profileError); show('حساب ساخته شد، اما ذخیره نام کاربری کامل نشد. با شماره و رمز وارد شوید و نام کاربری را دوباره ثبت کنید.'); return; }
       show('حساب با موفقیت ساخته شد؛ در حال انتقال به فروشگاه…',true);
       window.setTimeout(()=>{window.location.href='dashboard.html';},800);
     }catch(err){show(translateError(err));}
