@@ -128,7 +128,7 @@
         show('حساب ساخته شد، اما ورود خودکار فعال نشد. تنظیم تأیید ایمیل Supabase باید خاموش باشد؛ سپس با شماره و رمز وارد شوید.');
         return;
       }
-      try { await saveCustomerProfile(data.user,username); } catch(profileError) { console.warn('Profile sync failed', profileError); show('حساب ساخته شد، اما ذخیره نام کاربری کامل نشد. با شماره و رمز وارد شوید و نام کاربری را دوباره ثبت کنید.'); return; }
+      try { await saveCustomerProfile(data.user,username); } catch(profileError) { console.warn('Profile sync failed', profileError); await client.auth.signOut(); show('حساب ساخته شد، اما این نام کاربری ممکن است قبلاً انتخاب شده باشد. دوباره ثبت‌نام نکنید؛ وارد شوید و نام کاربری دیگری انتخاب کنید.'); return; }
       show('حساب با موفقیت ساخته شد؛ در حال انتقال به فروشگاه…',true);
       window.setTimeout(()=>{window.location.href='dashboard.html';},800);
     }catch(err){show(translateError(err));}
