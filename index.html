@@ -69,6 +69,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <div class="tools"><input id="q" type="search" placeholder="جستجوی میوه..." aria-label="جستجو"><span id="chips"></span></div>
 <div class="grid" id="g"></div>
 
+<h2 id="services">خدمات بازی</h2>
+<p style="color:var(--mut);margin-top:-8px">خدمات Blox Fruits با قیمت مشخص؛ بدون تصویر محصول.</p>
+<div class="grid" id="services-g"></div>
+
 <h2 id="how">نحوه خرید</h2>
 <div class="steps"><div><b>میوه را انتخاب کنید</b>میوه دلخواه را به سبد خرید اضافه کنید.</div><div><b>نام کاربری را وارد کنید</b>نام کاربری روبلاکس و شماره تماس خود را بنویسید.</div><div><b>پرداخت و ارسال رسید</b>رسید پرداخت را در صفحه سفارش بارگذاری کنید تا بررسی شود.</div></div>
 
@@ -103,7 +107,7 @@ $('chips').onclick=e=>{if(e.target.className.includes('chip')){cat=e.target.text
 $('q').oninput=show;
 $('g').onclick=e=>{const i=e.target.dataset.i;if(i){const p=P.find(x=>x.id==i);if(!p||p.available===false){toast('این میوه فعلاً ناموجود است');return}cart[i]=(cart[i]||0)+1;draw();toast('به سبد اضافه شد')}};
 function draw(){const ids=Object.keys(cart);let s=0,c=0;
-$('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row"><img src="${p.im}" alt="" loading="lazy" decoding="async"><span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک میوه اضافه کنید.</div>';
+$('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row">${p.c==='خدمات'?'':'<img src="'+p.im+'" alt="" loading="lazy" decoding="async">'}<span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک میوه اضافه کنید.</div>';
 let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c)}
 $('items').onclick=e=>{const d=e.target.dataset;if(d.u)cart[d.u]++;if(d.d&&--cart[d.d]<=0)delete cart[d.d];draw()};
 $('cb').onclick=()=>$('ov').classList.add('o');$('cl').onclick=()=>$('ov').classList.remove('o');
