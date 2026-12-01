@@ -68,7 +68,16 @@
     const rows = data || [];
     $('newCount').textContent = rows.filter(x => x.status === 'awaiting_review').length.toLocaleString('fa-IR');
     $('allCount').textContent = rows.length.toLocaleString('fa-IR');
-    $('orders').innerHTML = rows.map(o => '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.roblox_username)+'<br>'+esc(o.phone)+'</td><td>'+esc((o.items||[]).map(x=>x.product_name+' × '+x.quantity).join('، '))+'</td><td>'+money(o.total_amount)+'</td><td><select data-order-status="'+esc(o.id)+'"><option value="awaiting_review" '+(o.status==='awaiting_review'?'selected':'')+'>در انتظار بررسی</option><option value="in_progress" '+(o.status==='in_progress'?'selected':'')+'>در حال انجام</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>تکمیل‌شده</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>ردشده</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>لغوشده</option></select></td><td>'+(o.receipt_path&&currentRole!=='support'?'<button data-receipt="'+esc(o.receipt_path)+'">نمایش رسید</button>':'—')+'</td><td>'+(currentRole==='finance'||currentRole==='support'?'—':'<button data-save-order="'+esc(o.id)+'">ذخیره</button>')+'</td></tr>').join('') || '<tr><td colspan="7">هنوز سفارشی ثبت نشده است.</td></tr>';
+    $('orders').innerHTML = rows.map(o => '<tr><td>'+esc(o.id)+'</td><td>'+esc(o.roblox_username)+'<br>'+esc(o.phone)+'</td><td>'+esc((o.items||[]).map(x=>x.product_name+' × '+x.quantity).join('، '))+'</td><td>'+money(o.total_amount)+'</td><td><select data-order-status="'+esc(o.id)+'"><option value="awaiting_review" '+(o.status==='awaiting_review'?'selected':'')+'>در انتظار بررسی</option><option value="in_progress" '+(o.status==='in_progress'?'selected':'')+'>در حال انجام</option><option value="completed" '+(o.status==='completed'?'selected':'')+'>تکمیل‌شده</option><option value="rejected" '+(o.status==='rejected'?'selected':'')+'>ردشده</option><option value="cancelled" '+(o.status==='cancelled'?'selected':'')+'>لغوشده</option></select></td><td>'+(o.receipt_path&&currentRole!=='support'?'<button data-receipt="'+esc(o.receipt_path)+'">نمایش رسید</button>':'—')+'</td><td>'+(currentRole==='finance'||currentRole==='support'?'—':'<button data-save-order="'+esc(o.id)+'">ذخیره</button>')+(currentRole==='owner'?' <button class="danger" data-order-delete="'+esc(o.id)+'">حذف سفارش</button>':'')+'</td></tr>').join('') || '<tr><td colspan="7">هنوز سفارشی ثبت نشده است.</td></tr>';
+    document.querySelectorAll('[data-order-delete]').forEach((b)=>b.onclick=async()=>{
+      const id=b.dataset.orderDelete;
+      if(currentRole!=='owner')return msg('فقط مالک فروشگاه اجازه حذف سفارش دارد.',true);
+      if(!confirm('این سفارش برای همیشه حذف شود؟ این عملیات قابل بازگشت نیست.'))return;
+      b.disabled=true;
+      const {error}=await sb.from('orders').delete().eq('id',id);
+      if(error){b.disabled=false;msg('حذف سفارش ناموفق بود: '+error.message,true);}
+      else{msg('سفارش حذف شد.');await loadOrders();}
+    });
     document.querySelectorAll('[data-save-order]').forEach((b)=>b.onclick=async()=>{
       const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
