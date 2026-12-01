@@ -331,6 +331,11 @@
         await sb.storage.from('payment-receipts').remove([path]);
         throw insert.error;
       }
+      // Telegram admin alert (notification failure must not undo the order).
+      sb.functions.invoke('telegram-notify', { body: {
+        event: 'new_order',
+        text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان'
+      }}).catch(function (err) { console.warn('Telegram notification failed', err); });
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
       if ($('discount-input')) $('discount-input').value = '';
