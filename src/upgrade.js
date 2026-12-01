@@ -29,6 +29,7 @@
     '.bm-auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.bm-auth-tabs button{padding:10px;border:1px solid var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit}.bm-auth-tabs button.active{background:var(--pu);color:white;border-color:var(--pu)}' +
     '.bm-note{font-size:12px!important;min-height:20px}.bm-error{color:#c03950!important}.bm-success{color:#16845e!important}.bm-tag{display:inline-block;background:#eee8ff;color:#5b35b5;padding:4px 9px;border-radius:20px;font-size:11px}' +
     '.bm-payinfo{background:var(--bg,#f6f4fb);border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;font-size:13px}.bm-order{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;font-size:13px}.bm-order small{color:var(--mut)}' +
+    '.bm-confirm-icon{width:64px;height:64px;margin:8px auto 14px;border-radius:50%;display:grid;place-items:center;background:#e6f7ef;color:#16845e;font-size:34px;font-weight:900}.bm-confirm{text-align:center}.bm-confirm .bm-payinfo{text-align:right}' +
     '</style>';
   document.head.insertAdjacentHTML('beforeend', css);
   document.body.insertAdjacentHTML('beforeend',
@@ -47,6 +48,7 @@
       '<label>رمز عبور</label><input id="bm-login-password" type="password" autocomplete="current-password" placeholder="رمز عبور">' +
       '<button class="bm-btn" id="bm-login-submit">ورود به حساب</button></div>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
+    '<div class="bm-modal" id="bm-order-confirm"><div class="bm-card bm-confirm"><div class="bm-confirm-icon">✓</div><div class="bm-tag">BLOXIMAX ORDER</div><h2>سفارش شما ثبت شد</h2><p>سفارش شما روی حالت پیگیری قرار گرفت. پس از بررسی رسید و تأیید پرداخت، وضعیت سفارش به‌روزرسانی می‌شود.</p><div class="bm-payinfo" id="bm-confirm-order-id"></div><p class="bm-note bm-success">برای مشاهده آخرین وضعیت، به بخش سفارش‌های من در حساب کاربری مراجعه کن.</p><button class="bm-btn" id="bm-confirm-done">متوجه شدم</button></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
       '<p>اطلاعات تماس و نام کاربری بازی را وارد کن؛ مبلغ سفارش از فهرست قیمت معتبر فروشگاه محاسبه می‌شود.</p>' +
@@ -59,6 +61,7 @@
   );
 
   function open(id) { $(id).classList.add('show'); }
+  $('bm-confirm-done').onclick = () => close('bm-order-confirm');
   let captchaExpected=0, authPhone='', authReturnPanel='signup';
   function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
   function normalizePhone(value){let p=String(value||'').replace(/[۰-۹]/g,d=>String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[\s()\-]/g,'');if(/^09\d{9}$/.test(p))p='+98'+p.slice(1);else if(/^9\d{9}$/.test(p))p='+98'+p;if(!/^\+[1-9]\d{7,14}$/.test(p))throw new Error('شماره را با پیش‌شماره کشور وارد کن؛ برای ایران مثل 09123456789.');return p;}
@@ -342,7 +345,8 @@
       if (typeof draw === 'function') draw();
       $('bm-receipt').value = '';
       close('bm-checkout');
-      toastSafe('سفارش ثبت شد؛ وضعیت آن را از داشبورد پیگیری کن.');
+      $('bm-confirm-order-id').innerHTML = '<b>شماره سفارش:</b> ' + escapeHtml(orderId) + '<br><b>وضعیت فعلی:</b> در حال پیگیری';
+      open('bm-order-confirm');
     } catch (e) {
       say('bm-order-note', e.message || 'ثبت سفارش ناموفق بود.', true);
     } finally {
