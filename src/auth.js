@@ -89,7 +89,9 @@
       if(error)throw error;
       const {data:profile,error:profileError}=await client.from('profiles').select('username,phone').eq('id',data.user.id).maybeSingle();
       if(profileError||!profile)throw new Error('دریافت اطلاعات حساب انجام نشد؛ دوباره تلاش کنید.');
-      const profilePhone=digits(profile.phone||'').replace(/\D/g,'');
+      let profilePhone=digits(profile.phone||'').replace(/\D/g,'');
+      if(profilePhone.startsWith('0098'))profilePhone='0'+profilePhone.slice(4);
+      else if(profilePhone.startsWith('98')&&profilePhone.length===12)profilePhone='0'+profilePhone.slice(2);
       if(profilePhone && profilePhone!==phone.local){await client.auth.signOut();throw new Error('شماره تلفن با حساب مطابقت ندارد.');}
       if(profile.username && String(profile.username).toLowerCase()!==username){await client.auth.signOut();throw new Error('نام کاربری با این شماره و رمز عبور مطابقت ندارد.');}
       if(!profile.username){
