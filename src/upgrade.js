@@ -175,7 +175,7 @@
     const safeShow = function () {
       const q = $('q').value.trim().toLowerCase();
       const matches = P.filter(function (p) {
-        return (cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q));
+        return (p.c === 'خدمات' || cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q));
       });
       const fruitList = matches.filter(function (p) { return p.c !== 'خدمات'; });
       const serviceList = matches.filter(function (p) { return p.c === 'خدمات'; });
