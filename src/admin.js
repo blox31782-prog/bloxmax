@@ -72,7 +72,15 @@
     document.querySelectorAll('[data-save-order]').forEach((b)=>b.onclick=async()=>{
       const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
-      if(error)msg(error.message,true);else{msg('وضعیت سفارش ذخیره شد.');await loadOrders();}
+      if(error)msg(error.message,true);else{
+        const event = status === 'in_progress' ? 'paid_order' : 'order_status';
+        const label = ({awaiting_review:'در انتظار بررسی',in_progress:'در حال انجام / پرداخت تأیید شد',completed:'تکمیل‌شده',rejected:'ردشده',cancelled:'لغوشده'})[status] || status;
+        sb.functions.invoke('telegram-notify', { body: {
+          event,
+          text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label
+        }}).catch(function (err) { console.warn('Telegram notification failed', err); });
+        msg('وضعیت سفارش ذخیره شد.');await loadOrders();
+      }
     });
     document.querySelectorAll('[data-receipt]').forEach((b)=>b.onclick=async()=>{
       const {data,error}=await sb.storage.from('payment-receipts').createSignedUrl(b.dataset.receipt,120);
