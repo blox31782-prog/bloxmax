@@ -127,11 +127,17 @@
     const profilesResult=customerIds.length?await sb.from('profiles').select('id,username,first_name,last_name,display_name').in('id',customerIds):{data:[],error:null};
     if(profilesResult.error)return msg('خطا در دریافت نام مشتریان: '+profilesResult.error.message,true);
     const profileMap=new Map((profilesResult.data||[]).map(p=>[p.id,p]));
+    const ticketIds=(data||[]).map(t=>t.id).filter(Boolean);
+    const messagesResult=ticketIds.length?await sb.from('ticket_messages').select('ticket_id,body,created_at').in('ticket_id',ticketIds).order('created_at',{ascending:false}):{data:[],error:null};
+    if(messagesResult.error)return msg('خطا در دریافت توضیحات تیکت‌ها: '+messagesResult.error.message,true);
+    const latestMessage=new Map();
+    (messagesResult.data||[]).forEach(m=>{if(!latestMessage.has(m.ticket_id))latestMessage.set(m.ticket_id,m.body);});
     $('tickets').innerHTML=(data||[]).map(t=>{
       const p=profileMap.get(t.customer_id)||{};
       const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ').trim()||p.display_name||'—';
-      return '<tr><td>'+esc(t.id)+'</td><td>'+esc(fullName)+'</td><td>'+esc(p.username||'—')+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button>'+(currentRole==='owner'?' <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button>':'')+'</td></tr>';
-    }).join('')||'<tr><td colspan="7">تیکتی ثبت نشده است.</td></tr>';
+      const lastBody=latestMessage.get(t.id)||'هنوز پیامی ثبت نشده است.';
+      return '<tr><td>'+esc(t.id)+'</td><td>'+esc(fullName)+'</td><td>'+esc(p.username||'—')+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td style="white-space:pre-wrap;min-width:220px;max-width:380px;overflow-wrap:anywhere">'+esc(lastBody)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button>'+(currentRole==='owner'?' <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button>':'')+'</td></tr>';
+    }).join('')||'<tr><td colspan="8">تیکتی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
     document.querySelectorAll('[data-ticket-delete]').forEach(b=>b.onclick=async()=>{
       if(!confirm('این تیکت و تمام پیام‌های داخل آن برای همیشه حذف شود؟')) return;
