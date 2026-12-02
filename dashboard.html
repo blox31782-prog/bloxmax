@@ -19,7 +19,7 @@
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="src/config.js"></script><script>
 (async()=>{
- const client=window.supabase.createClient(BLOXYMAX_CONFIG.supabaseUrl,BLOXYMAX_CONFIG.supabaseAnonKey);
+ const client=window.supabase.createClient(BLOXYMAX_CONFIG.supabaseUrl,BLOXYMAX_CONFIG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'bloxmax-auth-v1'}});
  const $=id=>document.getElementById(id), status=$('status'), content=$('content');
  const states={awaiting_review:'در انتظار بررسی',in_progress:'در حال انجام',completed:'تکمیل‌شده',rejected:'ردشده',cancelled:'لغوشده'};
  const ticketStates={open:'باز',in_progress:'در حال پیگیری',closed:'بسته'};
