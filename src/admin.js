@@ -154,11 +154,14 @@
   async function loadTicketThread(id) {
     activeTicketId = id;
     $('ticket-thread').hidden = false;
-    $('ticket-thread-title').textContent = 'گفت‌وگوی درخواست ' + id;
+    const ticketInfo=await sb.from('tickets').select('customer_id,subject').eq('id',id).single();
+    if(ticketInfo.error){$('ticket-thread-messages').textContent=ticketInfo.error.message;return;}
+    const ticketCustomerId=ticketInfo.data.customer_id;
+    $('ticket-thread-title').textContent = 'گفت‌وگو: ' + ticketInfo.data.subject + ' · ' + id;
     $('ticket-thread-messages').textContent = 'در حال دریافت پیام‌ها…';
     const {data,error}=await sb.from('ticket_messages').select('sender_id,body,created_at').eq('ticket_id',id).order('created_at',{ascending:true});
     if(error){$('ticket-thread-messages').textContent=error.message;return;}
-    $('ticket-thread-messages').innerHTML=(data||[]).map(m=>'<article><b>'+(m.sender_id===currentUser.id?'مدیر':'مشتری')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString('fa-IR')+'</small></article>').join('')||'هنوز پیامی ثبت نشده است.';
+    $('ticket-thread-messages').innerHTML=(data||[]).map(m=>'<article><b>'+(m.sender_id===ticketCustomerId?'مشتری':'پشتیبانی')+'</b><p>'+esc(m.body)+'</p><small>'+new Date(m.created_at).toLocaleString('fa-IR')+'</small></article>').join('')||'هنوز پیامی ثبت نشده است.';
     $('ticket-thread').scrollIntoView({behavior:'smooth',block:'nearest'});
   }
   $('ticket-send').onclick=async()=>{
@@ -324,7 +327,7 @@
         const m=payload.new||{};
         if(m.sender_id===currentUser.id)return;
         const t=await sb.from('tickets').select('id,subject,customer_id').eq('id',m.ticket_id).maybeSingle();
-        if(t.data && t.data.customer_id!==m.sender_id)notifyAdmin('💬 پیام جدید در تیکت',t.data.subject+'\n'+String(m.body||'').slice(0,500));
+        if(t.data && t.data.customer_id===m.sender_id)notifyAdmin('💬 پیام جدید در تیکت',t.data.subject+'\n'+String(m.body||'').slice(0,500));
         if(t.data)loadTickets();
         if(activeTicketId===m.ticket_id)loadTicketThread(m.ticket_id);
       })
