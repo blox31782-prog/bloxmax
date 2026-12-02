@@ -88,6 +88,77 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 <input id="u" placeholder="نام کاربری روبلاکس"><input id="ph" placeholder="شماره تماس" inputmode="tel">
 <button class="pay" id="pay">ثبت سفارش</button></div></div>
 <div class="toast" id="ts"></div>
+
+<style id="bmx-support-style">
+#bmx-help-launch{position:fixed;z-index:80;right:22px;bottom:22px;border:0;border-radius:999px;background:#19b7d5;color:#fff;padding:13px 20px;font:800 14px Vazirmatn,Tahoma,sans-serif;box-shadow:0 8px 26px #0003;display:flex;align-items:center;gap:9px}
+#bmx-help-launch .bmx-bubble{font-size:22px;line-height:1}
+#bmx-help-panel{position:fixed;z-index:81;right:22px;bottom:84px;width:min(360px,calc(100vw - 24px));height:min(540px,calc(100dvh - 110px));background:var(--card,#fff);color:var(--ink,#21153b);border:1px solid var(--line,#e4def2);border-radius:18px;box-shadow:0 16px 55px #0003;display:none;overflow:hidden;flex-direction:column;font-family:Vazirmatn,Tahoma,sans-serif}
+#bmx-help-panel.bmx-open{display:flex}
+.bmx-help-head{background:#19b7d5;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.bmx-help-head .bmx-avatar{width:38px;height:38px;border-radius:50%;background:#ffffff30;display:grid;place-items:center;font-size:21px}
+.bmx-help-head .bmx-headcopy{flex:1;min-width:0}.bmx-help-head strong{display:block;font-size:14px}.bmx-help-head small{display:block;color:#e5fbff;font-size:11px}
+.bmx-help-head button{border:0;background:#ffffff25;color:#fff;border-radius:50%;width:30px;height:30px;font-size:21px}
+.bmx-help-content{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:0}
+.bmx-help-welcome{background:var(--bg,#f6f4fb);border:1px solid var(--line,#e4def2);border-radius:14px 14px 14px 4px;padding:12px;font-size:13px}
+.bmx-help-label{font-size:12px;color:var(--mut,#6c6485);font-weight:700}
+.bmx-help-content input,.bmx-help-content textarea{width:100%;border:1px solid var(--line,#e4def2);border-radius:10px;background:var(--bg,#f6f4fb);color:var(--ink,#21153b);font:13px Vazirmatn,Tahoma,sans-serif;padding:10px;outline-offset:2px}
+.bmx-help-content textarea{resize:vertical;min-height:78px}
+.bmx-help-primary{border:0;border-radius:999px;background:#19b7d5;color:white;font:800 13px Vazirmatn,Tahoma,sans-serif;padding:10px 18px}
+.bmx-help-primary:disabled{opacity:.55}
+.bmx-help-status{font-size:12px;color:var(--mut,#6c6485);min-height:18px}
+.bmx-help-recent{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line,#e4def2);padding-top:10px}
+.bmx-help-recent button{border:1px solid var(--line,#e4def2);background:var(--bg,#f6f4fb);color:var(--ink,#21153b);border-radius:10px;padding:8px;text-align:right;font:12px Vazirmatn,Tahoma,sans-serif}
+.bmx-help-messages{display:flex;flex-direction:column;gap:8px}
+.bmx-help-msg{max-width:90%;padding:9px 11px;border-radius:14px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bmx-help-msg.mine{align-self:flex-start;background:#19b7d5;color:#fff;border-bottom-right-radius:4px}
+.bmx-help-msg.theirs{align-self:flex-end;background:var(--bg,#f6f4fb);border:1px solid var(--line,#e4def2);border-bottom-left-radius:4px}
+.bmx-help-reply{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#e4def2);flex-shrink:0}
+.bmx-help-reply textarea{flex:1;min-width:0;max-height:90px;min-height:42px}
+.bmx-help-reply button{border:0;border-radius:10px;background:#19b7d5;color:white;padding:0 14px;font:800 12px Vazirmatn,Tahoma,sans-serif}
+@media(max-width:480px){#bmx-help-launch{right:14px;bottom:14px;padding:11px 16px}#bmx-help-panel{right:12px;bottom:72px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 90px))}}
+</style>
+
+<button id="bmx-help-launch" type="button" aria-expanded="false" aria-controls="bmx-help-panel"><span class="bmx-bubble">☏</span> پشتیبانی آنلاین</button>
+<section id="bmx-help-panel" aria-label="پشتیبانی آنلاین" aria-hidden="true">
+ <div class="bmx-help-head"><div class="bmx-avatar">💬</div><div class="bmx-headcopy"><strong>پشتیبانی فروشگاه BLOXIMAX</strong><small>پاسخگوی سوالات شما هستیم</small></div><button id="bmx-help-close" type="button" aria-label="بستن">×</button></div>
+ <div class="bmx-help-content" id="bmx-help-content">
+  <div class="bmx-help-welcome">سلام 👋<br>برای پیگیری سفارش یا دریافت راهنمایی، شماره سفارش و پیام خود را وارد کنید.</div>
+  <div id="bmx-help-auth" class="bmx-help-status"></div>
+  <form id="bmx-help-start">
+   <label class="bmx-help-label" for="bmx-help-order">شماره سفارش (اختیاری)</label><input id="bmx-help-order" maxlength="80" placeholder="مثلاً شماره سفارش شما">
+   <label class="bmx-help-label" for="bmx-help-text">توضیحات</label><textarea id="bmx-help-text" maxlength="2000" required placeholder="پیام خود را بنویسید…"></textarea>
+   <button class="bmx-help-primary" type="submit" style="width:100%;margin-top:8px">شروع گفتگو</button>
+  </form>
+  <div id="bmx-help-recent" class="bmx-help-recent" hidden><span class="bmx-help-label">گفتگوهای قبلی</span><div id="bmx-help-recent-list"></div></div>
+  <div id="bmx-help-thread" hidden><div class="bmx-help-label" id="bmx-help-thread-title"></div><div class="bmx-help-messages" id="bmx-help-messages"></div></div>
+  <div class="bmx-help-status" id="bmx-help-note" role="status"></div>
+ </div>
+ <form id="bmx-help-reply" class="bmx-help-reply" hidden><textarea id="bmx-help-reply-text" maxlength="2000" required placeholder="پیام جدید…"></textarea><button type="submit">ارسال</button></form>
+</section>
+<script id="bmx-support-script">
+(function(){
+ const cfg=window.BLOXYMAX_CONFIG||{}, sbLib=window.supabase;
+ const launch=document.getElementById('bmx-help-launch'), panel=document.getElementById('bmx-help-panel');
+ if(!launch||!panel||!sbLib||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
+ const client=sbLib.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const $=id=>document.getElementById(id);let user=null,activeTicket=null,poll=null;
+ function open(){panel.classList.add('bmx-open');panel.setAttribute('aria-hidden','false');launch.setAttribute('aria-expanded','true');checkSession();}
+ function close(){panel.classList.remove('bmx-open');panel.setAttribute('aria-hidden','true');launch.setAttribute('aria-expanded','false');if(poll){clearInterval(poll);poll=null;}}
+ launch.addEventListener('click',()=>panel.classList.contains('bmx-open')?close():open());$('bmx-help-close').addEventListener('click',close);
+ function note(s){$('bmx-help-note').textContent=s||'';}
+ function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;}
+ async function checkSession(){const r=await client.auth.getSession();user=r.data&&r.data.session&&r.data.session.user;if(!user){$('bmx-help-auth').textContent='برای ثبت و مشاهده گفتگو، ابتدا وارد حساب خود شوید.';let a=$('bmx-help-auth-login');if(!a){a=document.createElement('a');a.id='bmx-help-auth-login';a.href='account.html';a.textContent='ورود / ثبت‌نام';a.className='bmx-help-primary';a.style.display='block';a.style.textAlign='center';a.style.textDecoration='none';$('bmx-help-auth').appendChild(a);}return;}
+ $('bmx-help-auth').textContent='حساب شما متصل است.';await loadRecent();}
+ async function loadRecent(){const r=await client.from('tickets').select('id,subject,status,created_at').eq('customer_id',user.id).order('created_at',{ascending:false}).limit(5);if(r.error)return;const list=$('bmx-help-recent-list');list.replaceChildren();if(!r.data.length){$('bmx-help-recent').hidden=true;return;}$('bmx-help-recent').hidden=false;r.data.forEach(t=>{const b=el('button',t.subject+' · '+({open:'باز',in_progress:'در حال پیگیری',closed:'بسته'}[t.status]||t.status));b.type='button';b.addEventListener('click',()=>showTicket(t));list.appendChild(b);});}
+ async function showTicket(t){activeTicket=t;$('bmx-help-start').hidden=true;$('bmx-help-thread').hidden=false;$('bmx-help-reply').hidden=false;$('bmx-help-thread-title').textContent='گفتگو: '+t.subject;await loadMessages();if(poll)clearInterval(poll);poll=setInterval(loadMessages,12000);}
+ async function loadMessages(){if(!activeTicket)return;const r=await client.from('ticket_messages').select('sender_id,body,created_at').eq('ticket_id',activeTicket.id).order('created_at',{ascending:true});if(r.error){note('پیام‌ها بارگذاری نشدند.');return;}const target=$('bmx-help-messages');target.replaceChildren();r.data.forEach(m=>target.appendChild(el('div',m.body,m.sender_id===user.id?'bmx-help-msg mine':'bmx-help-msg theirs')));target.scrollTop=target.scrollHeight;}
+ async function sendTelegram(text){client.functions.invoke('telegram-notify',{body:{event:'new_ticket',text:text}}).then(({error})=>{if(error)console.warn('Support Telegram notify failed',error);}).catch(e=>console.warn('Support Telegram notify failed',e));}
+ $('bmx-help-start').addEventListener('submit',async e=>{e.preventDefault();if(!user){note('برای شروع گفتگو وارد حساب خود شوید.');return;}const btn=e.submitter,order=$('bmx-help-order').value.trim(),body=$('bmx-help-text').value.trim();if(!body)return;btn.disabled=true;note('در حال ثبت گفتگو…');try{const subject=order?'پیگیری سفارش '+order:'پشتیبانی عمومی';const t=await client.from('tickets').insert({customer_id:user.id,subject}).select('id,subject,status,created_at').single();if(t.error)throw t.error;const m=await client.from('ticket_messages').insert({ticket_id:t.data.id,sender_id:user.id,body});if(m.error)throw m.error;activeTicket=t.data;sendTelegram('🎫 پیام جدید پشتیبانی BLOXIMAX\nشماره تیکت: '+t.data.id+'\nموضوع: '+subject+'\nپیام: '+body);$('bmx-help-text').value='';await loadRecent();await showTicket(t.data);note('گفتگو ثبت شد.');}catch(err){note('ارسال ناموفق: '+(err.message||'خطای نامشخص'));}finally{btn.disabled=false;}});
+ $('bmx-help-reply').addEventListener('submit',async e=>{e.preventDefault();if(!user||!activeTicket)return;const btn=e.submitter,body=$('bmx-help-reply-text').value.trim();if(!body)return;btn.disabled=true;try{const r=await client.from('ticket_messages').insert({ticket_id:activeTicket.id,sender_id:user.id,body});if(r.error)throw r.error;$('bmx-help-reply-text').value='';note('پیام ارسال شد.');sendTelegram('💬 پیام جدید مشتری در تیکت BLOXIMAX\nشماره تیکت: '+activeTicket.id+'\nموضوع: '+activeTicket.subject+'\nپیام: '+body);await loadMessages();}catch(err){note('ارسال پیام ناموفق: '+(err.message||'خطای نامشخص'));}finally{btn.disabled=false;}});
+ client.auth.onAuthStateChange((event,session)=>{user=session&&session.user||null;if(panel.classList.contains('bmx-open'))checkSession();});
+})();
+</script>
+
 <script>
 const P=[
 {id:1,n:'بودا',en:'Buddha',c:'افسانه‌ای',col:'#e0a100',pr:185000,old:210000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
