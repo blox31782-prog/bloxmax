@@ -27,7 +27,7 @@
   if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
 
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: 'bloxmax-auth-v1' }
   });
   let session = null;
   let mode = 'login';
