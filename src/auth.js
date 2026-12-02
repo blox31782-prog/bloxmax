@@ -1,7 +1,7 @@
 (() => {
   const cfg = window.BLOXYMAX_CONFIG;
   const $ = id => document.getElementById(id);
-  const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  const client = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: 'bloxmax-auth-v1' } });
   const notice = $('notice');
   const loginForm = $('login-form');
   const registerForm = $('register-form');
