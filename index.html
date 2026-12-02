@@ -187,6 +187,12 @@ show();draw();
  if(!launch||!panel||!sbLib||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
  const client=sbLib.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  const $=id=>document.getElementById(id);let user=null,activeTicket=null,poll=null;
+ const cartOverlay=document.getElementById('ov'),cartOpenBtn=document.getElementById('cb'),cartCloseBtn=document.getElementById('cl');
+ function syncSupportWithCart(){const isCartOpen=!!(cartOverlay&&cartOverlay.classList.contains('o'));launch.style.display=isCartOpen?'none':'';if(isCartOpen&&panel.classList.contains('bmx-open'))close();}
+ if(cartOpenBtn)cartOpenBtn.addEventListener('click',()=>setTimeout(syncSupportWithCart,0));
+ if(cartCloseBtn)cartCloseBtn.addEventListener('click',()=>setTimeout(syncSupportWithCart,0));
+ if(cartOverlay){new MutationObserver(syncSupportWithCart).observe(cartOverlay,{attributes:true,attributeFilter:['class']});}
+ syncSupportWithCart();
  function open(){panel.classList.add('bmx-open');panel.setAttribute('aria-hidden','false');launch.setAttribute('aria-expanded','true');checkSession();}
  function close(){panel.classList.remove('bmx-open');panel.setAttribute('aria-hidden','true');launch.setAttribute('aria-expanded','false');if(poll){clearInterval(poll);poll=null;}}
  launch.addEventListener('click',()=>panel.classList.contains('bmx-open')?close():open());$('bmx-help-close').addEventListener('click',close);
