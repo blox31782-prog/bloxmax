@@ -128,7 +128,7 @@ show();draw();
   const cfg=window.BLOXYMAX_CONFIG||{};
   const link=document.getElementById("accountbtn");
   if(!link||!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
-  const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'bloxmax-auth-v1'}});
   function render(session){if(session&&session.user){link.textContent="داشبورد";link.href="dashboard.html";}else{link.textContent="ورود / ثبت‌نام";link.href="account.html";}}
   client.auth.getSession().then(function(r){render(r.data.session);});
   client.auth.onAuthStateChange(function(event,session){render(session);});
@@ -185,7 +185,7 @@ show();draw();
  const cfg=window.BLOXYMAX_CONFIG||{}, sbLib=window.supabase;
  const launch=document.getElementById('bmx-help-launch'), panel=document.getElementById('bmx-help-panel');
  if(!launch||!panel||!sbLib||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
- const client=sbLib.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ const client=sbLib.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'bloxmax-auth-v1'}});
  const $=id=>document.getElementById(id);let user=null,activeTicket=null,poll=null;
  const cartOverlay=document.getElementById('ov'),cartOpenBtn=document.getElementById('cb'),cartCloseBtn=document.getElementById('cl');
  function syncSupportWithCart(){const isCartOpen=!!(cartOverlay&&cartOverlay.classList.contains('o'));launch.style.display=isCartOpen?'none':'';if(isCartOpen&&panel.classList.contains('bmx-open'))close();}
