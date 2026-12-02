@@ -63,7 +63,7 @@
       '<label>رمز عبور</label><input id="bm-login-password" type="password" autocomplete="current-password" placeholder="رمز عبور">' +
       '<button class="bm-btn" id="bm-login-submit">ورود به حساب</button></div>' +
       '<p class="bm-note" id="bm-auth-note"></p></div></div>' +
-    '<div class="bm-modal" id="bm-order-confirm"><div class="bm-card bm-confirm"><div class="bm-confirm-icon">✓</div><div class="bm-tag">BLOXIMAX ORDER</div><h2>سفارش شما ثبت شد</h2><p>سفارش شما روی حالت پیگیری قرار گرفت. پس از بررسی رسید و تأیید پرداخت، وضعیت سفارش به‌روزرسانی می‌شود.</p><div class="bm-payinfo" id="bm-confirm-order-id"></div><p class="bm-note bm-success">برای مشاهده آخرین وضعیت، به بخش سفارش‌های من در حساب کاربری مراجعه کن.</p><button class="bm-btn" id="bm-confirm-done">متوجه شدم</button></div></div>' +
+    '<div class="bm-modal" id="bm-order-confirm"><div class="bm-card bm-confirm"><div class="bm-confirm-icon">✓</div><div class="bm-tag">BLOXIMAX ORDER</div><h2>سفارش شما ثبت شد</h2><p>رسید پرداخت شما با موفقیت ارسال شد و سفارش در حال بررسی و پیگیری است. پس از تأیید رسید توسط مدیریت، وضعیت سفارش به‌روزرسانی می‌شود.</p><div class="bm-payinfo" id="bm-confirm-order-id"></div><p class="bm-note bm-success">برای مشاهده آخرین وضعیت، به بخش سفارش‌های من در حساب کاربری مراجعه کن.</p><button class="bm-btn" id="bm-confirm-done">متوجه شدم</button></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
       '<p>اطلاعات تماس و نام کاربری بازی را وارد کن؛ مبلغ سفارش از فهرست قیمت معتبر فروشگاه محاسبه می‌شود.</p>' +
@@ -75,7 +75,15 @@
       '<button class="bm-btn" id="bm-submit-order">ثبت سفارش و ارسال رسید</button><p class="bm-note" id="bm-order-note"></p></div></div>'
   );
 
-  function open(id) { $(id).classList.add('show'); }
+  function open(id) { const el = $(id); if (el) el.classList.add('show'); }
+  function close(id) { const el = $(id); if (el) el.classList.remove('show'); }
+  // Delegate close buttons for dynamically inserted account/checkout dialogs.
+  document.addEventListener('click', function (event) {
+    const button = event.target.closest('[data-close]');
+    if (!button) return;
+    event.preventDefault();
+    close(button.getAttribute('data-close'));
+  });
   $('bm-confirm-done').onclick = () => close('bm-order-confirm');
   let captchaExpected=0, authPhone='', authReturnPanel='signup';
   function newCaptcha(){const x=Math.floor(Math.random()*8)+2,y=Math.floor(Math.random()*8)+1;captchaExpected=x+y;$('bm-captcha-question').textContent=x+' + '+y+' = ؟';$('bm-captcha-answer').value='';}
