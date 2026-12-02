@@ -7,7 +7,7 @@
   const money = (n) => Number(n || 0).toLocaleString('fa-IR') + ' تومان';
   const msg = (t, bad) => { $('msg').textContent = t || ''; $('msg').style.color = bad ? '#ff8b9b' : '#80e0b3'; };
   if (!window.supabase || !C.supabaseUrl || !C.supabaseAnonKey) { msg('تنظیمات اتصال Supabase پیدا نشد.', true); return; }
-  const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true } });
+  const sb = window.supabase.createClient(C.supabaseUrl, C.supabaseAnonKey, { auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storage:window.localStorage, storageKey:'bloxmax-auth-v1' } });
   let currentUser = null;
   let currentRole = 'customer';
   let activeTab = 'orders';
@@ -49,7 +49,7 @@
     currentRole = data.role;
     $('login').hidden = true; $('app').hidden = false;
     $('who').textContent = (data.phone || currentUser.email || '') + ' · ' + (data.display_name || data.role);
-    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : currentRole === 'support' ? ['orders','tickets'] : ['orders'];
+    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : ['orders','tickets'];
     document.querySelectorAll('[data-tab]').forEach(button => { button.hidden = !allowedTabs.includes(button.dataset.tab); });
     document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = !allowedTabs.includes(panel.dataset.panel); });
     if (currentRole === 'owner') {
@@ -57,7 +57,7 @@
     } else if (currentRole === 'support') {
       await Promise.all([loadOrders(), loadTickets()]);
     } else {
-      await loadOrders();
+      await Promise.all([loadOrders(), loadTickets()]);
     }
     showTab(allowedTabs[0]);
     subscribe();
@@ -136,7 +136,7 @@
       const p=profileMap.get(t.customer_id)||{};
       const fullName=[p.first_name,p.last_name].filter(Boolean).join(' ').trim()||p.display_name||'—';
       const lastBody=latestMessage.get(t.id)||'هنوز پیامی ثبت نشده است.';
-      return '<tr><td>'+esc(t.id)+'</td><td>'+esc(fullName)+'</td><td>'+esc(p.username||'—')+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td style="white-space:pre-wrap;min-width:220px;max-width:380px;overflow-wrap:anywhere">'+esc(lastBody)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button>'+(currentRole==='owner'?' <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف</button>':'')+'</td></tr>';
+      return '<tr><td>'+esc(t.id)+'</td><td>'+esc(fullName)+'</td><td>'+esc(p.username||'—')+'</td><td>'+esc(t.customer_id)+'</td><td>'+esc(t.subject)+'</td><td style="white-space:pre-wrap;min-width:220px;max-width:380px;overflow-wrap:anywhere">'+esc(lastBody)+'</td><td><select data-ticket-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>باز</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>در حال پیگیری</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>بسته</option></select></td><td><button data-ticket-open="'+esc(t.id)+'">گفت‌وگو</button> <button data-ticket-save="'+esc(t.id)+'">ذخیره</button>'+' <button class="danger" data-ticket-delete="'+esc(t.id)+'">حذف تیکت</button>'+'</td></tr>';
     }).join('')||'<tr><td colspan="8">تیکتی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-ticket-open]').forEach(b=>b.onclick=()=>loadTicketThread(b.dataset.ticketOpen));
     document.querySelectorAll('[data-ticket-delete]').forEach(b=>b.onclick=async()=>{
@@ -301,9 +301,33 @@
     document.querySelectorAll('[data-panel]').forEach(p=>p.hidden=p.dataset.panel!==tab);
   }
   document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{showTab(b.dataset.tab);if(b.dataset.tab==='customers')loadCustomers();if(b.dataset.tab==='discounts')loadDiscounts();});
+  function notifyAdmin(title,body) {
+    const box=$('admin-notifications');
+    box.style.display='block';
+    box.textContent=title+'\n'+body+'\n'+new Date().toLocaleString('fa-IR');
+    if('Notification' in window && Notification.permission==='granted') {
+      try { new Notification(title,{body}); } catch (_) {}
+    }
+  }
   function subscribe() {
-    sb.channel('bloxymax-admin-live')
+    sb.channel('bloxymax-admin-live-'+currentUser.id)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},payload=>{
+        notifyAdmin('🛒 سفارش جدید ثبت شد','کد سفارش: '+(payload.new&&payload.new.id||''));
+        loadOrders();
+      })
       .on('postgres_changes',{event:'*',schema:'public',table:'orders'},loadOrders)
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'tickets'},payload=>{
+        notifyAdmin('🎫 تیکت پشتیبانی جدید','موضوع: '+(payload.new&&payload.new.subject||'')+'\nشناسه: '+(payload.new&&payload.new.id||''));
+        loadTickets();
+      })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'ticket_messages'},async payload=>{
+        const m=payload.new||{};
+        if(m.sender_id===currentUser.id)return;
+        const t=await sb.from('tickets').select('id,subject,customer_id').eq('id',m.ticket_id).maybeSingle();
+        if(t.data && t.data.customer_id!==m.sender_id)notifyAdmin('💬 پیام جدید در تیکت',t.data.subject+'\n'+String(m.body||'').slice(0,500));
+        if(t.data)loadTickets();
+        if(activeTicketId===m.ticket_id)loadTicketThread(m.ticket_id);
+      })
       .on('postgres_changes',{event:'*',schema:'public',table:'tickets'},loadTickets)
       .subscribe();
   }
