@@ -382,6 +382,9 @@
   });
   sb.auth.getSession().then(async function (result) {
     session = result.data.session;
-    if (session) await Promise.all([loadSettings(), loadCatalog()]); else loadCatalog();
+    if (session) {
+      await Promise.all([loadSettings(), loadCatalog()]);
+      sb.from('profiles').select('username').eq('id',session.user.id).maybeSingle().then(function(r){if(r.data&&r.data.username&&$('bm-roblox')&&!$('bm-roblox').value.trim())$('bm-roblox').value=r.data.username;});
+    } else loadCatalog();
   });
 })();
