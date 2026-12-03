@@ -13,7 +13,7 @@
 <body><main class="wrap"><a class="brand" href="index.html">BLOXMAX</a>
 <section class="card"><h1>داشبورد کاربری</h1><p id="status" class="muted">در حال بررسی ورود شما…</p><div id="content" hidden>
 <p>خوش آمدید 👋</p><div class="profile"><div class="item"><small>نام و نام خانوادگی</small><strong id="fullname">—</strong></div><div class="item"><small>شماره موبایل</small><strong id="phone">—</strong></div></div>
-<section class="card" id="roblox-profile-card"><h2>اطلاعات اکانت Roblox</h2><p class="muted">نام کاربری Roblox را ذخیره کن تا هنگام سفارش سریع‌تر ثبت شود. رمز عبور یا کدهای ورود را وارد نکن.</p><form id="roblox-profile-form"><label for="roblox-profile-username">نام کاربری Roblox</label><input id="roblox-profile-username" maxlength="64" required autocomplete="off" placeholder="نام کاربری دقیق Roblox"><button class="btn primary" type="submit">ذخیره اطلاعات</button></form><p id="roblox-profile-note" class="note" role="status"></p></section>
+<section class="card" id="roblox-profile-card"><h2>اطلاعات اکانت Roblox</h2><p class="muted">نام کاربری Roblox را ذخیره کن تا هنگام سفارش سریع‌تر ثبت شود. رمز عبور یا کدهای ورود را وارد نکن.</p><form id="roblox-profile-form"><label for="roblox-profile-username">نام کاربری Roblox</label><input id="roblox-profile-username" maxlength="64" required autocomplete="off" placeholder="نام کاربری دقیق Roblox"><button class="btn primary" type="submit">ذخیره اطلاعات</button></form><p id="roblox-profile-note" class="note" role="status"></p></section>\n<section class="card" id="rubika-link-card"><h2>اتصال حساب روبیکا</h2><p class="muted">برای اتصال ربات روبیکا، یک کد موقت بساز و آن را همراه شماره موبایل ثبت‌شده در سایت برای ربات بفرست. رمز عبور سایت را هرگز در روبیکا ارسال نکن.</p><button class="btn primary" id="rubika-generate-code" type="button">ساخت کد اتصال</button><div id="rubika-code-area" hidden><p>کد اتصال شما (فقط یک‌بار قابل استفاده):</p><strong id="rubika-link-code" dir="ltr" style="display:inline-block;font-size:1.5rem;letter-spacing:2px"></strong><p id="rubika-code-expiry" class="muted"></p><button class="btn secondary" id="rubika-copy-code" type="button">کپی کد</button></div><p id="rubika-link-note" class="note" role="status"></p></section>
 <div class="actions"><a class="btn secondary" href="index.html">بازگشت به فروشگاه</a><button class="btn primary" id="logout">خروج از حساب</button></div></div></section>
 <section class="card" id="orders-card" hidden><h2>سفارش‌های من</h2><div id="orders" class="muted">در حال دریافت سفارش‌ها…</div></section>
 <section class="card" id="support-card" hidden><h2>پشتیبانی</h2><form id="ticket-form"><label for="subject">موضوع درخواست</label><input id="subject" maxlength="160" required placeholder="موضوع درخواست"><label for="body">پیام</label><textarea id="body" rows="3" maxlength="2000" required placeholder="متن درخواست"></textarea><button class="btn primary" type="submit">ارسال درخواست</button></form><p id="ticket-note" class="note"></p><div id="tickets">در حال دریافت درخواست‌ها…</div></section>
@@ -33,6 +33,24 @@
  $('fullname').textContent=[first,last].filter(Boolean).join(' ')||meta.display_name||'کاربر';
  $('phone').textContent=profile?.phone||meta.phone_local||meta.phone||'—';
  $('roblox-profile-username').value=profile?.username||'';
+    const rubikaButton=$('rubika-generate-code'), rubikaNote=$('rubika-link-note'), rubikaArea=$('rubika-code-area');
+    rubikaButton.addEventListener('click',async()=>{
+      rubikaButton.disabled=true;rubikaNote.textContent='در حال ساخت کد امن…';rubikaArea.hidden=true;
+      try{
+        const {data,error}=await client.functions.invoke('rubika-link-code',{body:{}});
+        if(error)throw error;
+        if(!data?.code)throw new Error(data?.error||'کد ساخته نشد.');
+        $('rubika-link-code').textContent=data.code;
+        $('rubika-code-expiry').textContent='اعتبار کد تا '+new Date(data.expires_at).toLocaleTimeString('fa-IR')+' است.';
+        rubikaArea.hidden=false;rubikaNote.textContent='کد ساخته شد. آن را فقط در گفت‌وگوی خصوصی ربات وارد کن.';
+      }catch(err){rubikaNote.textContent='ساخت کد ناموفق بود: '+(err.message||'خطای نامشخص');}
+      finally{rubikaButton.disabled=false;}
+    });
+    $('rubika-copy-code').addEventListener('click',async()=>{
+      const code=$('rubika-link-code').textContent;
+      try{await navigator.clipboard.writeText(code);rubikaNote.textContent='کد کپی شد.';}
+      catch(_){rubikaNote.textContent='کد را به‌صورت دستی کپی کن.';}
+    });
  $('roblox-profile-form').addEventListener('submit',async e=>{e.preventDefault();const value=$('roblox-profile-username').value.trim();const note=$('roblox-profile-note');if(!value){note.textContent='نام کاربری را وارد کن.';return;}const button=e.submitter;button.disabled=true;note.textContent='در حال ذخیره…';try{const result=await client.from('profiles').update({username:value}).eq('id',user.id).select('id').maybeSingle();if(result.error)throw result.error;if(!result.data)throw new Error('پروفایل ذخیره نشد؛ دوباره وارد حساب شو.');note.textContent='نام کاربری Roblox ذخیره شد. در سفارش بعدی استفاده می‌شود.';}catch(err){note.textContent='ذخیره ناموفق بود: '+(err.message||'خطای نامشخص');}finally{button.disabled=false;}});
  status.textContent='حساب شما با موفقیت وارد شده است.';content.hidden=false;$('orders-card').hidden=false;$('support-card').hidden=false;
  const orders=$('orders');const orderResult=await client.from('orders').select('id,items,total_amount,status,created_at').eq('customer_id',user.id).order('created_at',{ascending:false}).limit(50);
