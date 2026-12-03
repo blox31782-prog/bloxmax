@@ -362,6 +362,7 @@
         event: 'new_order',
         text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان'
       }}).catch(function (err) { console.warn('Telegram notification failed', err); });
+      sb.functions.invoke('rubika-notify', { body: { event: 'new_order', order_id: orderId } }).catch(function (err) { console.warn('Rubika customer notification failed', err); });
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
       if ($('discount-input')) $('discount-input').value = '';
