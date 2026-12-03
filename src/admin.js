@@ -88,6 +88,7 @@
           event,
           text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label
         }}).catch(function (err) { console.warn('Telegram notification failed', err); });
+        sb.functions.invoke('rubika-notify', { body: { event, order_id: id } }).catch(function (err) { console.warn('Rubika customer notification failed', err); });
         msg('وضعیت سفارش ذخیره شد.');await loadOrders();
       }
     });
@@ -170,7 +171,7 @@
     $('ticket-send').disabled=true;
     const {error}=await sb.from('ticket_messages').insert({ticket_id:activeTicketId,sender_id:currentUser.id,body});
     $('ticket-send').disabled=false;
-    if(error)msg(error.message,true);else{$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
+    if(error)msg(error.message,true);else{sb.functions.invoke('rubika-notify',{body:{event:'ticket_reply',ticket_id:activeTicketId}}).catch(err=>console.warn('Rubika ticket notification failed',err));$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
   };
   async function loadSettings() {
     const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
