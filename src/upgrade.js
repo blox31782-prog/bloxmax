@@ -357,6 +357,10 @@
         await sb.storage.from('payment-receipts').remove([path]);
         throw insert.error;
       }
+      // Notify both store admins after the order is safely saved.
+      sb.functions.invoke('telegram-notify', { body: { type: 'order', id: orderId } })
+        .then(({ error }) => { if (error) console.warn('Order notification failed:', error.message); })
+        .catch((error) => console.warn('Order notification failed:', error));
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
       if ($('discount-input')) $('discount-input').value = '';
