@@ -84,13 +84,26 @@
       if(error)msg(error.message,true);else{
         const event = status === 'in_progress' ? 'paid_order' : 'order_status';
         const label = ({awaiting_review:'در انتظار بررسی',in_progress:'در حال انجام / پرداخت تأیید شد',completed:'تکمیل‌شده',rejected:'ردشده',cancelled:'لغوشده'})[status] || status;
-        sb.functions.invoke('telegram-notify', { body: {
-          event,
-          order_id: id,
-          text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label,
-          customer_text: '🔔 وضعیت سفارش شما تغییر کرد.\\nکد سفارش: ' + id + '\\nوضعیت جدید: ' + label
-        }}).catch(function (err) { console.warn('Telegram notification failed', err); });
-        msg('وضعیت سفارش ذخیره شد.');await loadOrders();
+        try {
+          const notice = await sb.functions.invoke('telegram-notify', { body: {
+            event,
+            order_id: id,
+            text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label,
+            customer_text: '🔔 وضعیت سفارش شما تغییر کرد.\\nکد سفارش: ' + id + '\\nوضعیت جدید: ' + label
+          }});
+          if (notice.error) {
+            console.error('Telegram notification failed:', notice.error);
+            msg('وضعیت ذخیره شد، اما اعلان تلگرام ارسال نشد: ' + (notice.error.message || 'خطای دسترسی'), true);
+          } else if (notice.data && notice.data.delivered === 0) {
+            msg('وضعیت ذخیره شد؛ اما پیام ارسال نشد. حساب تلگرام مشتری یا چت ربات را بررسی کن.', true);
+          } else {
+            msg('وضعیت سفارش ذخیره شد و اعلان تلگرام ارسال شد.');
+          }
+        } catch (err) {
+          console.error('Telegram notification failed:', err);
+          msg('وضعیت ذخیره شد، اما ارسال اعلان تلگرام خطا داد.', true);
+        }
+        await loadOrders();
       }
     });
     document.querySelectorAll('[data-receipt]').forEach((b)=>b.onclick=async()=>{
