@@ -358,12 +358,15 @@
         throw insert.error;
       }
       // Telegram admin alert (notification failure must not undo the order).
-      sb.functions.invoke('telegram-notify', { body: {
+      const telegramNotice = await sb.functions.invoke('telegram-notify', { body: {
         event: 'new_order',
         order_id: orderId,
         text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان',
         customer_text: '✅ سفارش شما در BLOXIMAX ثبت شد.\\nکد سفارش: ' + orderId + '\\nوضعیت: در انتظار بررسی. برای پیگیری وضعیت می‌توانی به داشبورد سایت مراجعه کنی.'
-      }}).catch(function (err) { console.warn('Telegram notification failed', err); });
+      }});
+      if (telegramNotice.error || (telegramNotice.data && telegramNotice.data.admin_attempted > 0 && telegramNotice.data.admin_delivered === 0)) {
+        console.warn('Telegram admin notification failed', telegramNotice.error || telegramNotice.data);
+      }
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
       if ($('discount-input')) $('discount-input').value = '';
