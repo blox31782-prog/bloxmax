@@ -82,28 +82,30 @@
       const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
       if(error)msg(error.message,true);else{
-        const event = status === 'in_progress' ? 'paid_order' : 'order_status';
-        const label = ({awaiting_review:'در انتظار بررسی',in_progress:'در حال انجام / پرداخت تأیید شد',completed:'تکمیل‌شده',rejected:'ردشده',cancelled:'لغوشده'})[status] || status;
-        try {
-          const notice = await sb.functions.invoke('telegram-notify', { body: {
-            event,
-            order_id: id,
-            text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label,
-            customer_text: '🔔 وضعیت سفارش شما تغییر کرد.\\nکد سفارش: ' + id + '\\nوضعیت جدید: ' + label
-          }});
-          if (notice.error) {
-            console.error('Telegram notification failed:', notice.error);
-            msg('وضعیت ذخیره شد، اما اعلان تلگرام ارسال نشد: ' + (notice.error.message || 'خطای دسترسی'), true);
-           } else if (notice.data && notice.data.customer_attempted > 0 && notice.data.customer_delivered === 0) {
-            msg('وضعیت ذخیره شد؛ اما پیام مشتری ارسال نشد. اتصال تلگرام مشتری را بررسی کن.', true);
-          } else if (notice.data && notice.data.admin_attempted > 0 && notice.data.admin_delivered === 0) {
-            msg('وضعیت ذخیره شد؛ اما اعلان ادمین ارسال نشد. چت ربات ادمین را بررسی کن.', true);
-          } else {
-            msg('وضعیت سفارش ذخیره شد و اعلان تلگرام ارسال شد.');
+        if (status === 'completed') {
+          try {
+            const notice = await sb.functions.invoke('telegram-notify', { body: {
+              event: 'order_status',
+              order_id: id,
+              text: '🔔 سفارش تکمیل شد\\nکد سفارش: ' + id,
+              customer_text: '🎉 سفارش شما در BLOXIMAX تکمیل شد.\\nکد سفارش: ' + id + '\\nاز خرید شما سپاسگزاریم.'
+            }});
+            if (notice.error) {
+              console.error('Telegram completion notification failed:', notice.error);
+              msg('سفارش تکمیل شد، اما پیام تلگرام ارسال نشد: ' + (notice.error.message || 'خطای ارسال'), true);
+            } else if (notice.data && notice.data.customer_attempted === 0) {
+              msg('سفارش تکمیل شد؛ مشتری هنوز تلگرامش را به حسابش وصل نکرده است.', true);
+            } else if (notice.data && notice.data.customer_delivered === 0) {
+              msg('سفارش تکمیل شد، اما ارسال پیام تلگرام به مشتری ناموفق بود.', true);
+            } else {
+              msg('سفارش تکمیل شد و پیام تلگرام برای مشتری ارسال شد.');
+            }
+          } catch (err) {
+            console.error('Telegram completion notification failed:', err);
+            msg('سفارش تکمیل شد، اما ارسال پیام تلگرام خطا داد.', true);
           }
-        } catch (err) {
-          console.error('Telegram notification failed:', err);
-          msg('وضعیت ذخیره شد، اما ارسال اعلان تلگرام خطا داد.', true);
+        } else {
+          msg('وضعیت سفارش ذخیره شد.');
         }
         await loadOrders();
       }
