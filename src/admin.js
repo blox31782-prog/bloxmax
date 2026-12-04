@@ -94,8 +94,10 @@
           if (notice.error) {
             console.error('Telegram notification failed:', notice.error);
             msg('وضعیت ذخیره شد، اما اعلان تلگرام ارسال نشد: ' + (notice.error.message || 'خطای دسترسی'), true);
-          } else if (notice.data && notice.data.delivered === 0) {
-            msg('وضعیت ذخیره شد؛ اما پیام ارسال نشد. حساب تلگرام مشتری یا چت ربات را بررسی کن.', true);
+           } else if (notice.data && notice.data.customer_attempted > 0 && notice.data.customer_delivered === 0) {
+            msg('وضعیت ذخیره شد؛ اما پیام مشتری ارسال نشد. اتصال تلگرام مشتری را بررسی کن.', true);
+          } else if (notice.data && notice.data.admin_attempted > 0 && notice.data.admin_delivered === 0) {
+            msg('وضعیت ذخیره شد؛ اما اعلان ادمین ارسال نشد. چت ربات ادمین را بررسی کن.', true);
           } else {
             msg('وضعیت سفارش ذخیره شد و اعلان تلگرام ارسال شد.');
           }
