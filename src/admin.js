@@ -86,7 +86,9 @@
         const label = ({awaiting_review:'در انتظار بررسی',in_progress:'در حال انجام / پرداخت تأیید شد',completed:'تکمیل‌شده',rejected:'ردشده',cancelled:'لغوشده'})[status] || status;
         sb.functions.invoke('telegram-notify', { body: {
           event,
-          text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label
+          order_id: id,
+          text: (event === 'paid_order' ? '💳 پرداخت/سفارش تأیید شد' : '🔔 تغییر وضعیت سفارش') + '\\nشماره: ' + id + '\\nوضعیت: ' + label,
+          customer_text: '🔔 وضعیت سفارش شما تغییر کرد.\\nکد سفارش: ' + id + '\\nوضعیت جدید: ' + label
         }}).catch(function (err) { console.warn('Telegram notification failed', err); });
         msg('وضعیت سفارش ذخیره شد.');await loadOrders();
       }
@@ -170,7 +172,7 @@
     $('ticket-send').disabled=true;
     const {error}=await sb.from('ticket_messages').insert({ticket_id:activeTicketId,sender_id:currentUser.id,body});
     $('ticket-send').disabled=false;
-    if(error)msg(error.message,true);else{$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
+    if(error)msg(error.message,true);else{const ticketId=activeTicketId;sb.functions.invoke('telegram-notify',{body:{event:'ticket_reply',ticket_id:ticketId,text:'پاسخ جدید پشتیبانی برای تیکت '+ticketId,customer_text:'💬 پشتیبانی به تیکت شما پاسخ داد.\\nبرای مشاهده متن پاسخ وارد داشبورد BLOXIMAX شوید.'}}).catch(err=>console.warn('Telegram customer ticket notification failed',err));$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
   };
   async function loadSettings() {
     const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
