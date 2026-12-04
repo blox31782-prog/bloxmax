@@ -357,12 +357,6 @@
         await sb.storage.from('payment-receipts').remove([path]);
         throw insert.error;
       }
-      // Only new-order notifications are sent to the configured Telegram admins.
-      const telegramNotice = await sb.functions.invoke('telegram-notify', { body: {
-        event: 'new_order', order_id: orderId,
-        text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان'
-      }});
-      if (telegramNotice.error || (telegramNotice.data && telegramNotice.data.admin_delivered === 0)) console.warn('Telegram admin notification failed', telegramNotice.error || telegramNotice.data);
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
       if ($('discount-input')) $('discount-input').value = '';
