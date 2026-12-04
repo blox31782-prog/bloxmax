@@ -360,7 +360,9 @@
       // Telegram admin alert (notification failure must not undo the order).
       sb.functions.invoke('telegram-notify', { body: {
         event: 'new_order',
-        text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان'
+        order_id: orderId,
+        text: '🛒 سفارش جدید BLOXIMAX\\nشماره: ' + orderId + '\\nکاربر Roblox: ' + username + '\\nمبلغ: ' + total.toLocaleString('fa-IR') + ' تومان',
+        customer_text: '✅ سفارش شما در BLOXIMAX ثبت شد.\\nکد سفارش: ' + orderId + '\\nوضعیت: در انتظار بررسی. برای پیگیری وضعیت می‌توانی به داشبورد سایت مراجعه کنی.'
       }}).catch(function (err) { console.warn('Telegram notification failed', err); });
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
