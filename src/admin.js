@@ -82,31 +82,7 @@
       const id=b.dataset.saveOrder, status=document.querySelector('[data-order-status="'+CSS.escape(id)+'"]').value;
       const {error}=await sb.from('orders').update({status,updated_at:new Date().toISOString()}).eq('id',id);
       if(error)msg(error.message,true);else{
-        if (status === 'completed') {
-          try {
-            const notice = await sb.functions.invoke('telegram-notify', { body: {
-              event: 'order_status',
-              order_id: id,
-              text: '🔔 سفارش تکمیل شد\\nکد سفارش: ' + id,
-              customer_text: '🎉 سفارش شما در BLOXIMAX تکمیل شد.\\nکد سفارش: ' + id + '\\nاز خرید شما سپاسگزاریم.'
-            }});
-            if (notice.error) {
-              console.error('Telegram completion notification failed:', notice.error);
-              msg('سفارش تکمیل شد، اما پیام تلگرام ارسال نشد: ' + (notice.error.message || 'خطای ارسال'), true);
-            } else if (notice.data && notice.data.customer_attempted === 0) {
-              msg('سفارش تکمیل شد؛ مشتری هنوز تلگرامش را به حسابش وصل نکرده است.', true);
-            } else if (notice.data && notice.data.customer_delivered === 0) {
-              msg('سفارش تکمیل شد، اما ارسال پیام تلگرام به مشتری ناموفق بود.', true);
-            } else {
-              msg('سفارش تکمیل شد و پیام تلگرام برای مشتری ارسال شد.');
-            }
-          } catch (err) {
-            console.error('Telegram completion notification failed:', err);
-            msg('سفارش تکمیل شد، اما ارسال پیام تلگرام خطا داد.', true);
-          }
-        } else {
-          msg('وضعیت سفارش ذخیره شد.');
-        }
+        msg('وضعیت سفارش ذخیره شد.');
         await loadOrders();
       }
     });
@@ -189,7 +165,7 @@
     $('ticket-send').disabled=true;
     const {error}=await sb.from('ticket_messages').insert({ticket_id:activeTicketId,sender_id:currentUser.id,body});
     $('ticket-send').disabled=false;
-    if(error)msg(error.message,true);else{const ticketId=activeTicketId;sb.functions.invoke('telegram-notify',{body:{event:'ticket_reply',ticket_id:ticketId,text:'پاسخ جدید پشتیبانی برای تیکت '+ticketId,customer_text:'💬 پشتیبانی به تیکت شما پاسخ داد.\\nمتن پاسخ: '+body}}).catch(err=>console.warn('Telegram customer ticket notification failed',err));$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
+    if(error)msg(error.message,true);else{$('ticket-reply').value='';msg('پاسخ ارسال شد.');await loadTicketThread(activeTicketId);}
   };
   async function loadSettings() {
     const {data,error}=await sb.from('store_settings').select('*').eq('id',1).maybeSingle();
