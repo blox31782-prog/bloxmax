@@ -28,3 +28,13 @@ html[data-theme="dark"] .sub,html[data-theme="dark"] .helper,html[data-theme="da
 html[data-theme="dark"] #theme-toggle{background:linear-gradient(135deg,#203752ed,#14263bed);border-color:#6daeff88;color:#eaf4ff;box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff20}
 html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff25}
 @media(max-width:600px){#theme-toggle{top:10px;left:10px;min-height:40px;padding:7px 13px;font-size:12px;gap:7px}}
+
+/* BLOXIMAX visual polish */
+#theme-toggle{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;gap:0!important;border-radius:50%!important;font-size:17px!important;line-height:1!important;box-shadow:0 4px 14px #174b7a24!important;backdrop-filter:blur(14px)}
+#theme-toggle:hover{transform:translateY(-1px) scale(1.04)!important}
+@media(max-width:600px){#theme-toggle{top:12px!important;left:12px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;font-size:16px!important}}
+:where(.card,.panel,.auth-card,.login,article,.item,.entry,.thread){border-radius:18px;box-shadow:0 10px 30px #174b7a0d;transition:box-shadow .2s ease,border-color .2s ease}
+:where(input:not([type=checkbox]),textarea,select){border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease}
+:where(button,.btn,.primary,.accountbtn,.cartbtn){transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+:where(button,.btn,.primary,.accountbtn,.cartbtn):hover{filter:brightness(1.035)}
+:where(button,.btn,.primary,.accountbtn,.cartbtn):focus-visible{outline:3px solid #2585e866;outline-offset:2px}
