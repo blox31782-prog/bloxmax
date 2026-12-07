@@ -3,9 +3,8 @@
 <title>بلاکس‌مکس | فروشگاه میوه‌های بلاکس فروتس</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6f4fb;--card:#fff;--ink:#1d1533;--mut:#6c6485;--pu:#6a2bd9;--or:#ff8a1f;--bl:#2f6bff;--line:#e4def2;--safe-t:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#120d22;--card:#1c1533;--ink:#f1edfb;--mut:#a79dc4;--line:#322a50;--pu:#9b6bff}}
-*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light dark}
+:root{color-scheme:light;--bg:#f2f8ff;--card:#fff;--ink:#102b4e;--mut:#58718f;--pu:#1769c2;--or:#f59e0b;--bl:#1677e8;--line:#d5e5f5;--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8;padding-top:var(--safe-t);padding-bottom:env(safe-area-inset-bottom,0px)}
 .w{max-width:1100px;margin:auto;padding:0 16px}
 header{position:sticky;top:var(--safe-t);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
@@ -16,7 +15,7 @@ nav{display:flex;gap:18px;margin-inline-start:auto}nav a{color:var(--mut);text-d
 button{font:inherit;cursor:pointer}.accountbtn{display:inline-block;white-space:nowrap;text-decoration:none;background:var(--bg);color:var(--pu);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800}.accountbtn:hover{background:var(--pu);color:#fff}
 .cartbtn{background:var(--pu);color:#fff;border:0;border-radius:10px;padding:6px 14px;font-weight:600}
 .cartbtn b{background:var(--or);color:#1d1533;border-radius:99px;padding:0 8px;margin-inline-start:6px}
-.hero{background:linear-gradient(120deg,#4a1fa8,#6a2bd9 55%,#ff8a1f);color:#fff;padding:48px 0}
+.hero{background:linear-gradient(120deg,#4a1fa8,#1769c2 55%,#ff8a1f);color:#fff;padding:48px 0}
 .hero .w{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
 .hero h1{font-size:clamp(26px,4.5vw,44px);margin:0 0 10px;line-height:1.4}
 .hero p{margin:0 0 20px;opacity:.92;max-width:46ch}
@@ -55,7 +54,7 @@ footer{margin-top:50px;background:var(--card);border-top:1px solid var(--line);p
 .toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 20px;border-radius:99px;display:none;z-index:20}
 @media(max-width:720px){nav{display:none}.brand{font-size:16px;gap:6px}.brand img{width:36px;height:36px}.accountbtn{padding:6px 8px;font-size:11px}.cartbtn{margin-inline-start:auto;padding:6px 9px}.hero .w,.steps{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}}
 button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
-</style><style>.discount-row{display:flex;gap:8px;margin:10px 0}.discount-row input{min-width:0;flex:1}.discount-row button{border:0;border-radius:10px;background:var(--pu,#6a2bd9);color:white;padding:8px 14px;font-weight:700}#discount-msg{display:block;min-height:1.5em;margin:0 0 8px}</style><style>.stock{display:inline-flex;margin:5px 0 0;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}.stock.in{background:#1d9a5720;color:#16834a}.stock.out{background:#e5484d20;color:#d43a42}.add:disabled{opacity:.55;cursor:not-allowed}</style></head><body>
+</style><style>.discount-row{display:flex;gap:8px;margin:10px 0}.discount-row input{min-width:0;flex:1}.discount-row button{border:0;border-radius:10px;background:var(--pu,#1769c2);color:white;padding:8px 14px;font-weight:700}#discount-msg{display:block;min-height:1.5em;margin:0 0 8px}</style><style>.stock{display:inline-flex;margin:5px 0 0;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}.stock.in{background:#1d9a5720;color:#16834a}.stock.out{background:#e5484d20;color:#d43a42}.add:disabled{opacity:.55;cursor:not-allowed}</style></head><body>
 <header><div class="w"><a class="brand" href="#"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbrand-logo.png&w=72&h=72&fit=contain&output=webp&q=72" width="36" height="36" loading="eager" decoding="async" alt="لوگوی بلاکس‌مکس">بلاکس‌مکس</a>
 <nav><a href="#shop">محصولات</a><a href="#how">نحوه خرید</a><a href="#faq">سوالات متداول</a></nav><a class="accountbtn" id="accountbtn" href="account.html">ورود / ثبت‌نام</a>
 <button class="cartbtn" id="cb" aria-label="سبد خرید">سبد خرید<b id="cc">۰</b></button></div></header>
