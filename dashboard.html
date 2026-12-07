@@ -15,9 +15,13 @@ html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="
 html[data-theme="dark"] .item,html[data-theme="dark"] .entry,html[data-theme="dark"] .thread,html[data-theme="dark"] .staff-add{background:#102038;border-color:var(--line);color:var(--ink)}
 html[data-theme="dark"] th{background:#1b304a;color:#d9eaff}html[data-theme="dark"] td{border-color:var(--line)}html[data-theme="dark"] .tabs button,html[data-theme="dark"] .tab{background:#203752;color:#d9eaff;border-color:#38516f}html[data-theme="dark"] .tabs button.on,html[data-theme="dark"] .tab.active{background:#1769c2;color:white}
 html[data-theme="dark"] .sub,html[data-theme="dark"] .helper,html[data-theme="dark"] .muted,html[data-theme="dark"] small{color:#a7bad1}
-#theme-toggle{position:fixed;left:16px;top:14px;z-index:99999;border:1px solid #1769c2;background:#1769c2;color:white;border-radius:999px;padding:9px 14px;font:600 13px Vazirmatn,Tahoma,sans-serif;box-shadow:0 4px 16px #174b7a25;cursor:pointer}
-html[data-theme="dark"] #theme-toggle{background:#203752;border-color:#65aaff;color:#eaf4ff}
-@media(max-width:600px){#theme-toggle{top:10px;left:10px;padding:7px 11px}}
+#theme-toggle{position:fixed;left:18px;top:16px;z-index:99999;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 17px;border:1px solid #ffffffaa;border-radius:999px;background:linear-gradient(135deg,#ffffffed,#eaf4ffed);color:#15599c;font:700 13px Vazirmatn,Tahoma,sans-serif;letter-spacing:-.1px;box-shadow:0 8px 24px #174b7a20, inset 0 1px 0 #fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+#theme-toggle:hover{transform:translateY(-2px);box-shadow:0 12px 28px #174b7a2c,inset 0 1px 0 #fff}
+#theme-toggle:active{transform:translateY(0) scale(.97)}
+#theme-toggle:focus-visible{outline:3px solid #2585e8;outline-offset:3px}
+html[data-theme="dark"] #theme-toggle{background:linear-gradient(135deg,#203752ed,#14263bed);border-color:#6daeff88;color:#eaf4ff;box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff20}
+html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff25}
+@media(max-width:600px){#theme-toggle{top:10px;left:10px;min-height:40px;padding:7px 13px;font-size:12px;gap:7px}}
 </style>
 <script>(function(){try{var t=localStorage.getItem('bloxmax-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}function add(){if(document.getElementById('theme-toggle'))return;var b=document.createElement('button');b.id='theme-toggle';b.type='button';function label(){var d=document.documentElement.getAttribute('data-theme')==='dark';b.textContent=d?'☀️ حالت روز':'🌙 حالت شب';b.setAttribute('aria-label',d?'فعال‌کردن حالت روز':'فعال‌کردن حالت شب');}b.addEventListener('click',function(){var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',d);try{localStorage.setItem('bloxmax-theme',d);}catch(e){}label();});document.body.appendChild(b);label();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();</script></head>
 <body><main class="wrap"><a class="brand" href="index.html">BLOXMAX</a>
