@@ -1,0 +1,235 @@
+<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تسویه‌حساب | BLOXIMAX</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f2f8ff;--card:#fff;--ink:#102b4e;--mut:#58718f;--pu:#1769c2;--or:#f59e0b;--bl:#1677e8;--line:#d5e5f5;--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}html{scroll-behavior:smooth;color-scheme:light}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8;padding-top:var(--safe-t);padding-bottom:env(safe-area-inset-bottom,0px)}
+.w{max-width:1100px;margin:auto;padding:0 16px}
+header{position:sticky;top:var(--safe-t);z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none}
+.brand img{width:44px;height:44px}
+nav{display:flex;gap:18px;margin-inline-start:auto}nav a{color:var(--mut);text-decoration:none;font-size:14px}nav a:hover{color:var(--pu)}
+button{font:inherit;cursor:pointer}.accountbtn{display:inline-block;white-space:nowrap;text-decoration:none;background:var(--bg);color:var(--pu);border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800}.accountbtn:hover{background:var(--pu);color:#fff}
+.cartbtn{background:var(--pu);color:#fff;border:0;border-radius:10px;padding:6px 14px;font-weight:600}
+.cartbtn b{background:var(--or);color:#1d1533;border-radius:99px;padding:0 8px;margin-inline-start:6px}
+.hero{background:linear-gradient(120deg,#4a1fa8,#1769c2 55%,#ff8a1f);color:#fff;padding:48px 0}
+.hero .w{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center}
+.hero h1{font-size:clamp(26px,4.5vw,44px);margin:0 0 10px;line-height:1.4}
+.hero p{margin:0 0 20px;opacity:.92;max-width:46ch}
+.cta{display:inline-block;background:#fff;color:#4a1fa8;font-weight:800;border-radius:12px;padding:10px 24px;text-decoration:none}
+.hero .pics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hero .pics img{width:100%;filter:drop-shadow(0 8px 12px #0005)}
+.trust{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-22px auto 0;position:relative}
+.trust div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:13px;font-weight:600}
+h2{font-size:24px;margin:44px 0 14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tools input{flex:1;min-width:180px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 16px}
+.chip.on{background:var(--pu);color:#fff;border-color:var(--pu)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.p{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column}
+.p .im{aspect-ratio:1;display:grid;place-items:center;background:var(--bg);border-radius:12px}
+.p img{width:78%}
+.p h3{margin:10px 0 0;font-size:17px}.p small{color:var(--mut)}
+.tag{align-self:flex-start;font-size:12px;padding:0 10px;border-radius:99px;margin-top:8px;color:#fff}
+.price{margin:8px 0;font-weight:800;color:var(--pu);font-size:18px}.price s{color:var(--mut);font-weight:400;font-size:13px;margin-inline-start:6px}
+.add{margin-top:auto;background:var(--or);color:#1d1533;border:0;border-radius:10px;padding:8px;font-weight:800}
+.empty{color:var(--mut);padding:30px;text-align:center;grid-column:1/-1}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.steps b{display:block;margin-bottom:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600}details p{color:var(--mut);margin:6px 0 0}
+footer{margin-top:50px;background:var(--card);border-top:1px solid var(--line);padding:26px 0;color:var(--mut);font-size:14px;text-align:center}
+.ov{position:fixed;inset:0;background:#0008;display:none;z-index:10}.ov.o{display:block}
+.dr{position:absolute;top:0;bottom:0;inset-inline-start:0;width:min(400px,100%);background:var(--card);padding:18px;display:flex;flex-direction:column;gap:10px;overflow:auto;padding-top:calc(18px + var(--safe-t))}
+.row{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}.row img{width:46px}.row span{flex:1;font-size:14px}
+.row button{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.dr input{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
+.pay{background:var(--pu);color:#fff;border:0;border-radius:10px;padding:10px;font-weight:800}
+.x{align-self:flex-start;background:none;border:0;color:var(--mut);font-size:22px}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 20px;border-radius:99px;display:none;z-index:20}
+@media(max-width:720px){nav{display:none}.brand{font-size:16px;gap:6px}.brand img{width:36px;height:36px}.accountbtn{padding:6px 8px;font-size:11px}.cartbtn{margin-inline-start:auto;padding:6px 9px}.hero .w,.steps{grid-template-columns:1fr}.trust{grid-template-columns:1fr 1fr}}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+
+html[data-theme="dark"]{color-scheme:dark;--bg:#0d1728;--card:#15243a;--ink:#edf5ff;--mut:#a7bad1;--pu:#65aaff;--or:#ffc15a;--bl:#65aaff;--line:#2a405d}
+html[data-theme="dark"] body{background-color:var(--bg);color:var(--ink)}
+html[data-theme="dark"] header,html[data-theme="dark"] .card,html[data-theme="dark"] .auth-card,html[data-theme="dark"] .panel,html[data-theme="dark"] .login,html[data-theme="dark"] article{background:#15243a;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select{background:#0d1a2c;color:#edf5ff;border-color:#38516f}
+html[data-theme="dark"] .item,html[data-theme="dark"] .entry,html[data-theme="dark"] .thread,html[data-theme="dark"] .staff-add{background:#102038;border-color:var(--line);color:var(--ink)}
+html[data-theme="dark"] th{background:#1b304a;color:#d9eaff}html[data-theme="dark"] td{border-color:var(--line)}html[data-theme="dark"] .tabs button,html[data-theme="dark"] .tab{background:#203752;color:#d9eaff;border-color:#38516f}html[data-theme="dark"] .tabs button.on,html[data-theme="dark"] .tab.active{background:#1769c2;color:white}
+html[data-theme="dark"] .sub,html[data-theme="dark"] .helper,html[data-theme="dark"] .muted,html[data-theme="dark"] small{color:#a7bad1}
+#theme-toggle{position:fixed;left:18px;top:16px;z-index:99999;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:9px 17px;border:1px solid #ffffffaa;border-radius:999px;background:linear-gradient(135deg,#ffffffed,#eaf4ffed);color:#15599c;font:700 13px Vazirmatn,Tahoma,sans-serif;letter-spacing:-.1px;box-shadow:0 8px 24px #174b7a20, inset 0 1px 0 #fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+#theme-toggle:hover{transform:translateY(-2px);box-shadow:0 12px 28px #174b7a2c,inset 0 1px 0 #fff}
+#theme-toggle:active{transform:translateY(0) scale(.97)}
+#theme-toggle:focus-visible{outline:3px solid #2585e8;outline-offset:3px}
+html[data-theme="dark"] #theme-toggle{background:linear-gradient(135deg,#203752ed,#14263bed);border-color:#6daeff88;color:#eaf4ff;box-shadow:0 8px 24px #0005,inset 0 1px 0 #ffffff20}
+html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0 1px 0 #ffffff25}
+@media(max-width:600px){#theme-toggle{top:10px;left:10px;min-height:40px;padding:7px 13px;font-size:12px;gap:7px}}
+</style><style>.discount-row{display:flex;gap:8px;margin:10px 0}.discount-row input{min-width:0;flex:1}.discount-row button{border:0;border-radius:10px;background:var(--pu,#1769c2);color:white;padding:8px 14px;font-weight:700}#discount-msg{display:block;min-height:1.5em;margin:0 0 8px}</style><style>.stock{display:inline-flex;margin:5px 0 0;padding:3px 9px;border-radius:20px;font-size:12px;font-weight:700}.stock.in{background:#1d9a5720;color:#16834a}.stock.out{background:#e5484d20;color:#d43a42}.add:disabled{opacity:.55;cursor:not-allowed}</style><script>(function(){try{var t=localStorage.getItem('bloxmax-theme')||'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}function add(){if(document.getElementById('theme-toggle'))return;var b=document.createElement('button');b.id='theme-toggle';b.type='button';function label(){var d=document.documentElement.getAttribute('data-theme')==='dark';b.textContent=d?'☀️':'🌙';b.title=d?'حالت روز':'حالت شب';b.setAttribute('aria-label',d?'فعال‌کردن حالت روز':'فعال‌کردن حالت شب');}b.addEventListener('click',function(){var d=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-theme',d);try{localStorage.setItem('bloxmax-theme',d);}catch(e){}label();});document.body.appendChild(b);label();}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();})();</script><style>
+/* BLOXIMAX visual polish */
+#theme-toggle{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;padding:0!important;gap:0!important;border-radius:50%!important;font-size:17px!important;line-height:1!important;box-shadow:0 4px 14px #174b7a24!important;backdrop-filter:blur(14px)}
+#theme-toggle:hover{transform:translateY(-1px) scale(1.04)!important}
+@media(max-width:600px){#theme-toggle{top:12px!important;left:12px!important;width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;font-size:16px!important}}
+:where(.card,.panel,.auth-card,.login,article,.item,.entry,.thread){border-radius:18px;box-shadow:0 10px 30px #174b7a0d;transition:box-shadow .2s ease,border-color .2s ease}
+:where(input:not([type=checkbox]),textarea,select){border-radius:12px;transition:border-color .2s ease,box-shadow .2s ease}
+:where(button,.btn,.primary,.accountbtn,.cartbtn){transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
+:where(button,.btn,.primary,.accountbtn,.cartbtn):hover{filter:brightness(1.035)}
+:where(button,.btn,.primary,.accountbtn,.cartbtn):focus-visible{outline:3px solid #2585e866;outline-offset:2px}
+</style><link rel="stylesheet" href="src/responsive.css?v=20261208"><style>body.checkout-page header,body.checkout-page .hero,body.checkout-page .trust,body.checkout-page main,body.checkout-page footer,body.checkout-page #ov,body.checkout-page #bmx-help-launch,body.checkout-page #bmx-help-panel{display:none!important}body.checkout-page{min-height:100vh;background:var(--bg)}body.checkout-page .bm-modal#bm-checkout{display:flex;position:relative;inset:auto;min-height:100vh;background:transparent;backdrop-filter:none;padding:24px 14px}body.checkout-page .bm-modal#bm-checkout .bm-card{width:min(100%,680px);max-height:none;margin:auto}body.checkout-page .bm-modal#bm-auth{z-index:300}</style>
+</head><body class="checkout-page">
+<header><div class="w"><a class="brand" href="#"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbrand-logo.png&w=72&h=72&fit=contain&output=webp&q=72" width="36" height="36" loading="eager" decoding="async" alt="لوگوی بلاکس‌مکس">بلاکس‌مکس</a>
+<nav><a href="#shop">محصولات</a><a href="#how">نحوه خرید</a><a href="#faq">سوالات متداول</a></nav><a class="accountbtn" id="accountbtn" href="account.html">ورود / ثبت‌نام</a>
+<button class="cartbtn" id="cb" aria-label="سبد خرید">سبد خرید<b id="cc">۰</b></button></div></header>
+
+<section class="hero"><div class="w"><div><h1>میوه‌های بلاکس فروتس، سریع و مطمئن</h1>
+<p>بلاکس‌مکس مرجع خرید میوه و آیتم بازی بلاکس فروتس در ایران؛ تحویل سریع، پشتیبانی ۲۴ ساعته و پرداخت امن.</p><a class="cta" href="#shop">مشاهده محصولات</a></div>
+<div class="pics"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-1.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 1" width="180" height="180" loading="eager" decoding="async"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-2.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 2" width="180" height="180" loading="eager" decoding="async"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-3.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 3" width="180" height="180" loading="eager" decoding="async"></div></div></section>
+
+<main class="w"><div class="trust"><div>تحویل فوری</div><div>پرداخت امن</div><div>پشتیبانی ۲۴ ساعته</div><div>ضمانت اصالت</div></div>
+<h2 id="shop">پرطرفدارترین میوه‌ها</h2>
+<div class="tools"><input id="q" type="search" placeholder="جستجوی میوه..." aria-label="جستجو"><span id="chips"></span></div>
+<div class="grid" id="g"></div>
+
+<h2 id="services">خدمات بازی</h2>
+<p style="color:var(--mut);margin-top:-8px">خدمات Blox Fruits با قیمت مشخص؛ بدون تصویر محصول.</p>
+<div class="grid" id="services-g"></div>
+
+<h2 id="how">نحوه خرید</h2>
+<div class="steps"><div><b>میوه را انتخاب کنید</b>میوه دلخواه را به سبد خرید اضافه کنید.</div><div><b>نام کاربری را وارد کنید</b>نام کاربری روبلاکس و شماره تماس خود را بنویسید.</div><div><b>پرداخت و ارسال رسید</b>رسید پرداخت را در صفحه سفارش بارگذاری کنید تا بررسی شود.</div></div>
+
+<h2 id="faq">سوالات متداول</h2>
+<details><summary>برای خرید حتما باید ثبت‌نام کنم؟</summary><p>برای ثبت سفارش باید حساب کاربری داشته باشید؛ مشاهده محصولات بدون ورود آزاد است.</p></details>
+<details><summary>میوه چقدر طول می‌کشد تا تحویل شود؟</summary><p>معمولا کمتر از ۳۰ دقیقه بعد از تایید پرداخت.</p></details>
+<details><summary>پرداخت امن است؟</summary><p>در این نسخه پرداخت کارت‌به‌کارت و ارسال رسید برای بررسی مدیر در نظر گرفته شده است.</p></details>
+</main>
+<footer><div class="w">© ۱۴۰۵ بلاکس‌مکس – تمامی حقوق محفوظ است. نمونه اولیه فروشگاه؛ قیمت‌ها نمایشی هستند.</div></footer>
+
+<div class="ov" id="ov"><div class="dr"><button class="x" id="cl" aria-label="بستن">×</button><h3 style="margin:0">سبد خرید</h3><div id="items"></div>
+<div class="tot"><span>جمع کالاها</span><span id="subtot"></span></div><div class="tot"><span>تخفیف</span><span id="disc">۰ تومان</span></div><div class="tot"><span>مبلغ نهایی</span><span id="tt"></span></div><div class="discount-row"><input id="discount-input" maxlength="32" placeholder="کد تخفیف"><button type="button" id="discount-apply">اعمال کد</button></div><small id="discount-msg" role="status"></small>
+<input id="u" placeholder="نام کاربری روبلاکس"><input id="ph" placeholder="شماره تماس" inputmode="tel">
+<button class="pay" id="pay">ثبت سفارش</button></div></div>
+<div class="toast" id="ts"></div>
+
+
+
+<script>
+const P=[
+{id:1,n:'بودا',en:'Buddha',c:'افسانه‌ای',col:'#e0a100',pr:185000,old:210000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
+{id:2,n:'دارک',en:'Dark',c:'نادر',col:'#7a2bd0',pr:95000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
+{id:3,n:'کنترل',en:'Control',c:'افسانه‌ای',col:'#2f6bff',pr:240000,old:265000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
+{id:4,n:'بلیزارد',en:'Blizzard',c:'نادر',col:'#1fa5c9',pr:130000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
+{id:5,n:'بمب',en:'Bomb',c:'معمولی',col:'#c0455a',pr:25000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
+{id:6,n:'کریشن',en:'Creation',c:'افسانه‌ای',col:'#18a05a',pr:310000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'}];
+const fa=n=>Number(n).toLocaleString('fa-IR'),T=n=>fa(n)+' تومان',$=i=>document.getElementById(i);
+let cart={},cat='همه',discountApplied=null;try{const saved=JSON.parse(localStorage.getItem('bloxmax-cart-v1')||'{}');if(saved&&saved.cart&&typeof saved.cart==='object')cart=saved.cart;if(saved&&saved.discount)discountApplied=saved.discount;}catch(e){}window.discountApplied=discountApplied;
+function toast(m){const t=$('ts');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2000)}
+function show(){const q=$('q').value.trim().toLowerCase();
+const l=P.filter(p=>(cat=='همه'||p.c==cat)&&(p.n.includes(q)||p.en.toLowerCase().includes(q)));
+$('g').innerHTML=l.length?l.map(p=>`<div class="p"><div class="im"><img src="${p.im}" alt="${p.n}" loading="lazy" decoding="async"></div><h3>${p.n}</h3><small>${p.en}</small><span class="tag" style="background:${p.col}">${p.c}</span><span class="stock ${p.available===false?'out':'in'}">${p.available===false?'ناموجود':'موجود'}</span><div class="price">${T(p.pr)}${p.old?`<s>${fa(p.old)}</s>`:''}</div><button class="add" data-i="${p.id}" ${p.available===false?'disabled':''}>${p.available===false?'ناموجود':'افزودن به سبد'}</button></div>`).join(''):'<div class="empty">میوه‌ای پیدا نشد.</div>'}
+$('chips').innerHTML=['همه','معمولی','نادر','افسانه‌ای'].map(c=>`<button class="chip${c=='همه'?' on':''}">${c}</button>`).join(' ');
+$('chips').onclick=e=>{if(e.target.className.includes('chip')){cat=e.target.textContent;[...$('chips').children].forEach(b=>b.classList.toggle('on',b==e.target));show()}};
+$('q').oninput=show;
+$('g').onclick=e=>{const i=e.target.dataset.i;if(i){const p=P.find(x=>x.id==i);if(!p||p.available===false){toast('این میوه فعلاً ناموجود است');return}cart[i]=(cart[i]||0)+1;draw();toast('به سبد اضافه شد')}};
+function draw(){const ids=Object.keys(cart);let s=0,c=0;
+$('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row">${p.c==='خدمات'?'':'<img src="'+p.im+'" alt="" loading="lazy" decoding="async">'}<span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک میوه اضافه کنید.</div>';
+let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c);try{localStorage.setItem('bloxmax-cart-v1',JSON.stringify({cart,discount:discountApplied}));}catch(e){}}
+$('items').onclick=e=>{const d=e.target.dataset;if(d.u)cart[d.u]++;if(d.d&&--cart[d.d]<=0)delete cart[d.d];draw()};
+$('cb').onclick=()=>$('ov').classList.add('o');$('cl').onclick=()=>$('ov').classList.remove('o');
+$('ov').onclick=e=>{if(e.target==$('ov'))$('ov').classList.remove('o')};
+$('pay').onclick=()=>{if(!Object.keys(cart).length)return toast('سبد خرید خالی است');
+$('ov').classList.remove('o');window.location.href='checkout.html'};
+show();draw();
+</script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="src/config.js"></script>
+<script src="src/cart-discounts.js"></script>
+<script src="src/upgrade.js?v=telegram-alerts-20261205"></script>
+<script>
+(function(){
+  const cfg=window.BLOXYMAX_CONFIG||{};
+  const link=document.getElementById("accountbtn");
+  if(!link||!window.supabase||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
+  const client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'bloxmax-auth-v1'}});
+  function render(session){if(session&&session.user){link.textContent="داشبورد";link.href="dashboard.html";}else{link.textContent="ورود / ثبت‌نام";link.href="account.html";}}
+  client.auth.getSession().then(function(r){render(r.data.session);});
+  client.auth.onAuthStateChange(function(event,session){render(session);});
+})();
+</script>
+<style id="bmx-support-style">
+#bmx-help-launch{position:fixed;z-index:80;right:22px;bottom:22px;border:0;border-radius:999px;background:#19b7d5;color:#fff;padding:13px 20px;font:800 14px Vazirmatn,Tahoma,sans-serif;box-shadow:0 8px 26px #0003;display:flex;align-items:center;gap:9px}
+#bmx-help-launch .bmx-bubble{font-size:22px;line-height:1}
+#bmx-help-panel{position:fixed;z-index:81;right:22px;bottom:84px;width:min(360px,calc(100vw - 24px));height:min(540px,calc(100dvh - 110px));background:var(--card,#fff);color:var(--ink,#21153b);border:1px solid var(--line,#e4def2);border-radius:18px;box-shadow:0 16px 55px #0003;display:none;overflow:hidden;flex-direction:column;font-family:Vazirmatn,Tahoma,sans-serif}
+#bmx-help-panel.bmx-open{display:flex}
+.bmx-help-head{background:#19b7d5;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.bmx-help-head .bmx-avatar{width:38px;height:38px;border-radius:50%;background:#ffffff30;display:grid;place-items:center;font-size:21px}
+.bmx-help-head .bmx-headcopy{flex:1;min-width:0}.bmx-help-head strong{display:block;font-size:14px}.bmx-help-head small{display:block;color:#e5fbff;font-size:11px}
+.bmx-help-head button{border:0;background:#ffffff25;color:#fff;border-radius:50%;width:30px;height:30px;font-size:21px}
+.bmx-help-content{padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;flex:1;min-height:0}
+.bmx-help-welcome{background:var(--bg,#f6f4fb);border:1px solid var(--line,#e4def2);border-radius:14px 14px 14px 4px;padding:12px;font-size:13px}
+.bmx-help-label{font-size:12px;color:var(--mut,#6c6485);font-weight:700}
+.bmx-help-content input,.bmx-help-content textarea{width:100%;border:1px solid var(--line,#e4def2);border-radius:10px;background:var(--bg,#f6f4fb);color:var(--ink,#21153b);font:13px Vazirmatn,Tahoma,sans-serif;padding:10px;outline-offset:2px}
+.bmx-help-content textarea{resize:vertical;min-height:78px}
+.bmx-help-primary{border:0;border-radius:999px;background:#19b7d5;color:white;font:800 13px Vazirmatn,Tahoma,sans-serif;padding:10px 18px}
+.bmx-help-primary:disabled{opacity:.55}
+.bmx-help-status{font-size:12px;color:var(--mut,#6c6485);min-height:18px}
+.bmx-help-recent{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line,#e4def2);padding-top:10px}
+.bmx-help-recent button{border:1px solid var(--line,#e4def2);background:var(--bg,#f6f4fb);color:var(--ink,#21153b);border-radius:10px;padding:8px;text-align:right;font:12px Vazirmatn,Tahoma,sans-serif}
+.bmx-help-messages{display:flex;flex-direction:column;gap:8px}
+.bmx-help-msg{max-width:90%;padding:9px 11px;border-radius:14px;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bmx-help-msg.mine{align-self:flex-start;background:#19b7d5;color:#fff;border-bottom-right-radius:4px}
+.bmx-help-msg.theirs{align-self:flex-end;background:var(--bg,#f6f4fb);border:1px solid var(--line,#e4def2);border-bottom-left-radius:4px}
+.bmx-help-reply{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line,#e4def2);flex-shrink:0}
+.bmx-help-reply textarea{flex:1;min-width:0;max-height:90px;min-height:42px}
+.bmx-help-reply button{border:0;border-radius:10px;background:#19b7d5;color:white;padding:0 14px;font:800 12px Vazirmatn,Tahoma,sans-serif}
+@media(max-width:480px){#bmx-help-launch{right:14px;bottom:14px;padding:11px 16px}#bmx-help-panel{right:12px;bottom:72px;width:calc(100vw - 24px);height:min(570px,calc(100dvh - 90px))}}
+</style>
+
+<button id="bmx-help-launch" type="button" aria-expanded="false" aria-controls="bmx-help-panel"><span class="bmx-bubble">☏</span> پشتیبانی آنلاین</button>
+<section id="bmx-help-panel" aria-label="پشتیبانی آنلاین" aria-hidden="true">
+ <div class="bmx-help-head"><div class="bmx-avatar">💬</div><div class="bmx-headcopy"><strong>پشتیبانی فروشگاه BLOXIMAX</strong><small>پاسخگوی سوالات شما هستیم</small></div><button id="bmx-help-close" type="button" aria-label="بستن">×</button></div>
+ <div class="bmx-help-content" id="bmx-help-content">
+  <div class="bmx-help-welcome">سلام 👋<br>برای پیگیری سفارش یا دریافت راهنمایی، شماره سفارش و پیام خود را وارد کنید.</div>
+  <div id="bmx-help-auth" class="bmx-help-status"></div>
+  <form id="bmx-help-start">
+   <label class="bmx-help-label" for="bmx-help-order">شماره سفارش (اختیاری)</label><input id="bmx-help-order" maxlength="80" placeholder="مثلاً شماره سفارش شما">
+   <label class="bmx-help-label" for="bmx-help-text">توضیحات</label><textarea id="bmx-help-text" maxlength="2000" required placeholder="پیام خود را بنویسید…"></textarea>
+   <button class="bmx-help-primary" type="submit" style="width:100%;margin-top:8px">شروع گفتگو</button>
+  </form>
+  <div id="bmx-help-recent" class="bmx-help-recent" hidden><span class="bmx-help-label">گفتگوهای قبلی</span><div id="bmx-help-recent-list"></div></div>
+  <div id="bmx-help-thread" hidden><div class="bmx-help-label" id="bmx-help-thread-title"></div><div class="bmx-help-messages" id="bmx-help-messages"></div></div>
+  <div class="bmx-help-status" id="bmx-help-note" role="status"></div>
+ </div>
+ <form id="bmx-help-reply" class="bmx-help-reply" hidden><textarea id="bmx-help-reply-text" maxlength="2000" required placeholder="پیام جدید…"></textarea><button type="submit">ارسال</button></form>
+</section>
+<script id="bmx-support-script">
+(function(){
+ const cfg=window.BLOXYMAX_CONFIG||{}, sbLib=window.supabase;
+ const launch=document.getElementById('bmx-help-launch'), panel=document.getElementById('bmx-help-panel');
+ if(!launch||!panel||!sbLib||!cfg.supabaseUrl||!cfg.supabaseAnonKey)return;
+ const client=sbLib.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storage:window.localStorage,storageKey:'bloxmax-auth-v1'}});
+ const $=id=>document.getElementById(id);let user=null,activeTicket=null,poll=null;
+ const cartOverlay=document.getElementById('ov'),cartOpenBtn=document.getElementById('cb'),cartCloseBtn=document.getElementById('cl');
+ function syncSupportWithCart(){const isCartOpen=!!(cartOverlay&&cartOverlay.classList.contains('o'));launch.style.display=isCartOpen?'none':'';if(isCartOpen&&panel.classList.contains('bmx-open'))close();}
+ if(cartOpenBtn)cartOpenBtn.addEventListener('click',()=>setTimeout(syncSupportWithCart,0));
+ if(cartCloseBtn)cartCloseBtn.addEventListener('click',()=>setTimeout(syncSupportWithCart,0));
+ if(cartOverlay){new MutationObserver(syncSupportWithCart).observe(cartOverlay,{attributes:true,attributeFilter:['class']});}
+ syncSupportWithCart();
+ function open(){panel.classList.add('bmx-open');panel.setAttribute('aria-hidden','false');launch.setAttribute('aria-expanded','true');checkSession();}
+ function close(){panel.classList.remove('bmx-open');panel.setAttribute('aria-hidden','true');launch.setAttribute('aria-expanded','false');if(poll){clearInterval(poll);poll=null;}}
+ launch.addEventListener('click',()=>panel.classList.contains('bmx-open')?close():open());$('bmx-help-close').addEventListener('click',close);
+ function note(s){$('bmx-help-note').textContent=s||'';}
+ function el(tag,txt,cls){const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n;}
+ async function checkSession(){const r=await client.auth.getSession();user=r.data&&r.data.session&&r.data.session.user;if(!user){$('bmx-help-auth').textContent='برای ثبت و مشاهده گفتگو، ابتدا وارد حساب خود شوید.';let a=$('bmx-help-auth-login');if(!a){a=document.createElement('a');a.id='bmx-help-auth-login';a.href='account.html';a.textContent='ورود / ثبت‌نام';a.className='bmx-help-primary';a.style.display='block';a.style.textAlign='center';a.style.textDecoration='none';$('bmx-help-auth').appendChild(a);}return;}
+ $('bmx-help-auth').textContent='حساب شما متصل است.';await loadRecent();}
+ async function loadRecent(){const r=await client.from('tickets').select('id,subject,status,created_at').eq('customer_id',user.id).order('created_at',{ascending:false}).limit(5);if(r.error)return;const list=$('bmx-help-recent-list');list.replaceChildren();if(!r.data.length){$('bmx-help-recent').hidden=true;return;}$('bmx-help-recent').hidden=false;r.data.forEach(t=>{const b=el('button',t.subject+' · '+({open:'باز',in_progress:'در حال پیگیری',closed:'بسته'}[t.status]||t.status));b.type='button';b.addEventListener('click',()=>showTicket(t));list.appendChild(b);});}
+ async function showTicket(t){activeTicket=t;$('bmx-help-start').hidden=true;$('bmx-help-thread').hidden=false;$('bmx-help-reply').hidden=false;$('bmx-help-thread-title').textContent='گفتگو: '+t.subject;await loadMessages();if(poll)clearInterval(poll);poll=setInterval(loadMessages,12000);}
+ async function loadMessages(){if(!activeTicket)return;const r=await client.from('ticket_messages').select('sender_id,body,created_at').eq('ticket_id',activeTicket.id).order('created_at',{ascending:true});if(r.error){note('پیام‌ها بارگذاری نشدند.');return;}const target=$('bmx-help-messages');target.replaceChildren();r.data.forEach(m=>target.appendChild(el('div',m.body,m.sender_id===user.id?'bmx-help-msg mine':'bmx-help-msg theirs')));target.scrollTop=target.scrollHeight;}
+ $('bmx-help-start').addEventListener('submit',async e=>{e.preventDefault();if(!user){note('برای شروع گفتگو وارد حساب خود شوید.');return;}const btn=e.submitter,order=$('bmx-help-order').value.trim(),body=$('bmx-help-text').value.trim();if(!body)return;btn.disabled=true;note('در حال ثبت گفتگو…');try{const subject=order?'پیگیری سفارش '+order:'پشتیبانی عمومی';const t=await client.from('tickets').insert({customer_id:user.id,subject}).select('id,subject,status,created_at').single();if(t.error)throw t.error;const m=await client.from('ticket_messages').insert({ticket_id:t.data.id,sender_id:user.id,body});if(m.error)throw m.error;client.functions.invoke('telegram-notify',{body:{type:'ticket',id:t.data.id}}).catch(err=>console.warn('Ticket notification failed:',err));activeTicket=t.data;$('bmx-help-text').value='';await loadRecent();await showTicket(t.data);note('گفتگو ثبت شد.');}catch(err){note('ارسال ناموفق: '+(err.message||'خطای نامشخص'));}finally{btn.disabled=false;}});
+ $('bmx-help-reply').addEventListener('submit',async e=>{e.preventDefault();if(!user||!activeTicket)return;const btn=e.submitter,body=$('bmx-help-reply-text').value.trim();if(!body)return;btn.disabled=true;try{const r=await client.from('ticket_messages').insert({ticket_id:activeTicket.id,sender_id:user.id,body});if(r.error)throw r.error;client.functions.invoke('telegram-notify',{body:{type:'ticket',id:activeTicket.id}}).catch(err=>console.warn('Ticket notification failed:',err));$('bmx-help-reply-text').value='';note('پیام ارسال شد.');await loadMessages();}catch(err){note('ارسال پیام ناموفق: '+(err.message||'خطای نامشخص'));}finally{btn.disabled=false;}});
+ client.auth.onAuthStateChange((event,session)=>{user=session&&session.user||null;if(panel.classList.contains('bmx-open'))checkSession();});
+})();
+</script>
+<script>(function(){const b=document.getElementById("pay");if(b){const saved=localStorage.getItem("bloxmax-cart-v1");if(saved)setTimeout(()=>b.click(),700);}})();</script></body></html>
