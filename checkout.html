@@ -269,4 +269,89 @@ show();draw();
  client.auth.onAuthStateChange((event,session)=>{user=session&&session.user||null;if(panel.classList.contains('bmx-open'))checkSession();});
 })();
 </script>
-<script>(function(){const b=document.getElementById("pay");if(b){const saved=localStorage.getItem("bloxmax-cart-v1");if(saved)setTimeout(()=>b.click(),700);}})();</script></body></html>
+<script>(function(){const b=document.getElementById("pay");if(b){const saved=localStorage.getItem("bloxmax-cart-v1");if(saved)setTimeout(()=>b.click(),700);}})();</script><style id="bmx-checkout-independent">
+body.checkout-page{padding:0!important;background:#f3f5fa!important;color:#17233d}
+html[data-theme="dark"] body.checkout-page{background:#0b1220!important}
+body.checkout-page:before{display:none!important}
+body.checkout-page header,body.checkout-page .hero,body.checkout-page .trust,body.checkout-page main,body.checkout-page footer,body.checkout-page #ov,body.checkout-page #bmx-help-launch,body.checkout-page #bmx-help-panel{display:none!important}
+body.checkout-page .bm-modal#bm-checkout{display:flex!important;position:static;inset:auto;min-height:100vh;background:transparent;backdrop-filter:none;padding:0}
+body.checkout-page .bm-modal#bm-checkout .bm-card{width:100%;max-width:none;min-height:100vh;max-height:none;overflow:visible;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;display:flex;flex-direction:column}
+body.checkout-page .bmx-checkout-top{background:#111c35;color:white;padding:22px max(22px,calc((100vw - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px}
+body.checkout-page .bmx-checkout-brand{font-weight:900;font-size:21px;letter-spacing:.3px}
+body.checkout-page .bmx-checkout-brand span{color:#8f7bff}
+body.checkout-page .bmx-checkout-back{color:#dbe5ff;text-decoration:none;font-size:13px;border:1px solid #ffffff35;padding:8px 13px;border-radius:9px}
+body.checkout-page .bmx-checkout-main{width:min(1120px,100%);margin:0 auto;padding:30px 20px 60px}
+body.checkout-page .bmx-checkout-heading{margin:0 0 22px}
+body.checkout-page .bmx-checkout-heading small{color:#6e63d9;font-weight:800;letter-spacing:1.6px}
+body.checkout-page .bmx-checkout-heading h1{font-size:clamp(25px,4vw,34px);margin:5px 0;font-weight:900;color:var(--ink)}
+body.checkout-page .bmx-checkout-heading p{color:var(--mut);margin:0;font-size:14px}
+body.checkout-page .bmx-checkout-steps{display:flex;gap:9px;align-items:center;margin:0 0 24px;color:var(--mut);font-size:12px}
+body.checkout-page .bmx-checkout-steps span{background:#e8eaff;color:#5744bb;padding:7px 12px;border-radius:8px;font-weight:800}
+body.checkout-page .bmx-checkout-steps i{height:1px;width:28px;background:#ccd4e5}
+body.checkout-page .bmx-checkout-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:22px;align-items:start}
+body.checkout-page .bmx-checkout-form,body.checkout-page .bmx-checkout-aside{background:var(--card,#fff);border:1px solid var(--line,#e1e6f0);border-radius:18px;padding:24px;box-shadow:0 12px 35px #172b4d0b}
+body.checkout-page .bmx-checkout-aside{background:#f9faff}
+html[data-theme="dark"] body.checkout-page .bmx-checkout-aside{background:#111e33}
+body.checkout-page .bmx-checkout-section-title{font-size:16px;font-weight:900;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+body.checkout-page .bm-modal#bm-checkout .bm-close{position:absolute;top:17px;left:20px;z-index:2;width:36px;height:36px;border-radius:10px;background:#ffffff16;color:#fff;border:1px solid #ffffff40}
+body.checkout-page .bm-modal#bm-checkout .bm-tag{display:none}
+body.checkout-page .bm-modal#bm-checkout .bm-card>h2,body.checkout-page .bm-modal#bm-checkout .bm-card>p{display:none}
+body.checkout-page #bm-payment-info{margin:0 0 18px;padding:16px;border:1px solid #dfe5f3;border-radius:13px;background:#fff;color:#233655;line-height:2;font-size:13px}
+html[data-theme="dark"] body.checkout-page #bm-payment-info{background:#0c192c;color:#eaf1ff;border-color:#2b3c58}
+body.checkout-page .bm-modal#bm-checkout .bm-payinfo{margin:0;padding:16px;background:transparent;border:0;border-radius:0;color:var(--ink)}
+body.checkout-page #bm-checkout-items{margin:10px 0}
+body.checkout-page #bm-checkout-items .row{padding:11px 0;border-bottom:1px solid var(--line)}
+body.checkout-page #bm-checkout-items .row img{width:42px;height:42px;object-fit:contain}
+body.checkout-page #bm-checkout-items .row span{font-weight:700}
+body.checkout-page #bm-checkout-items .row button{width:25px;height:25px;border:1px solid var(--line);border-radius:7px}
+body.checkout-page .bm-checkout-aside .tot{font-size:13px;padding:7px 0;color:var(--mut)}
+body.checkout-page .bm-checkout-aside .tot:last-of-type{font-size:17px;color:#604de0;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
+body.checkout-page .bm-checkout-aside .discount-row{margin:14px 0 4px;display:flex;gap:7px}
+body.checkout-page .bm-checkout-aside .discount-row input{min-width:0;flex:1}
+body.checkout-page .bm-checkout-aside .discount-row button{border:0;background:#6251d8;color:#fff;border-radius:9px;padding:8px 13px;font-weight:800}
+body.checkout-page .bm-modal#bm-checkout label{display:block;font-weight:800;font-size:13px;margin:15px 0 6px;color:var(--ink)}
+body.checkout-page .bm-modal#bm-checkout input:not([type=file]),body.checkout-page .bm-modal#bm-checkout textarea{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+body.checkout-page #bm-receipt{width:100%;padding:12px;border:1px dashed #9aa8c3;border-radius:10px;background:var(--bg);color:var(--ink)}
+body.checkout-page #bm-submit-order{width:100%;margin-top:22px;border:0;border-radius:11px;background:#6251d8;color:#fff;font:800 15px Vazirmatn,Tahoma,sans-serif;padding:14px;box-shadow:0 8px 18px #6251d833}
+body.checkout-page #bm-submit-order:disabled{opacity:.6}
+body.checkout-page #bm-order-note{margin-top:10px}
+body.checkout-page .bmx-checkout-secure{font-size:12px;color:var(--mut);margin-top:14px;text-align:center}
+@media(max-width:760px){body.checkout-page .bmx-checkout-top{padding:16px 18px}body.checkout-page .bmx-checkout-main{padding:22px 13px 40px}body.checkout-page .bmx-checkout-layout{grid-template-columns:1fr;gap:14px}body.checkout-page .bmx-checkout-aside{order:0}body.checkout-page .bmx-checkout-form{order:1}body.checkout-page .bmx-checkout-form,body.checkout-page .bmx-checkout-aside{padding:17px}body.checkout-page .bm-modal#bm-checkout .bm-close{top:12px;left:12px}}
+</style>
+<script id="bmx-checkout-rebuild">
+(function(){
+function build(){
+ const modal=document.getElementById('bm-checkout'),card=modal&&modal.querySelector('.bm-card');
+ if(!card||card.dataset.rebuilt)return;
+ const close=card.querySelector('[data-close="bm-checkout"]');
+ const payment=document.getElementById('bm-payment-info');
+ const summary=card.querySelector('#bm-checkout-items')?.closest('section');
+ if(!payment||!summary)return;
+ card.dataset.rebuilt='1';
+ const top=document.createElement('header');top.className='bmx-checkout-top';
+ top.innerHTML='<div class="bmx-checkout-brand">BLOXI<span>MAX</span></div><a class="bmx-checkout-back" href="index.html">بازگشت به فروشگاه ←</a>';
+ const main=document.createElement('main');main.className='bmx-checkout-main';
+ main.innerHTML='<div class="bmx-checkout-heading"><small>SECURE CHECKOUT</small><h1>تکمیل و پرداخت سفارش</h1><p>فقط چند قدم تا دریافت سفارش شما باقی مانده است.</p></div><div class="bmx-checkout-steps"><span>۱. سبد خرید</span><i></i><span>۲. اطلاعات و پرداخت</span><i></i><span>۳. ارسال رسید</span></div>';
+ const layout=document.createElement('div');layout.className='bmx-checkout-layout';
+ const form=document.createElement('section');form.className='bmx-checkout-form';
+ form.innerHTML='<h3 class="bmx-checkout-section-title">اطلاعات تحویل سفارش</h3>';
+ const aside=document.createElement('aside');aside.className='bmx-checkout-aside';
+ aside.innerHTML='<h3 class="bmx-checkout-section-title">خلاصه سفارش</h3>';
+ aside.append(payment,summary);
+ const pairs=[['bm-roblox','نام کاربری Roblox'],['bm-phone','شماره تماس'],['bm-details','توضیحات سفارش (اختیاری)'],['bm-receipt','تصویر رسید پرداخت']];
+ pairs.forEach(([id,label])=>{
+  const field=document.getElementById(id);if(!field)return;
+  const lab=card.querySelector('label[for="'+id+'"]')||field.previousElementSibling;
+  if(lab&&lab.tagName==='LABEL')form.appendChild(lab);
+  form.appendChild(field);
+ });
+ const submit=document.getElementById('bm-submit-order'),note=document.getElementById('bm-order-note');
+ if(submit)form.appendChild(submit);if(note)form.appendChild(note);
+ const secure=document.createElement('div');secure.className='bmx-checkout-secure';secure.textContent='🔒 اطلاعات سفارش شما فقط برای پردازش خرید استفاده می‌شود.';
+ form.appendChild(secure);
+ layout.append(form,aside);main.appendChild(layout);
+ card.replaceChildren(top,main);if(close)top.appendChild(close);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(build,0));else setTimeout(build,0);
+})();
+</script></body></html>
