@@ -33,6 +33,8 @@
       },0);
       if (eligible <= 0) return say('این کد روی محصولات سبد شما اعمال نمی‌شود.');
       discountApplied = {code:data.code,type:data.discount_type,value:Number(data.discount_value),products,min_order:Number(data.min_order||0)};
+      window.discountApplied = discountApplied;
+      try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart, discount:discountApplied})); } catch(e) {}
       draw();
       say('کد تخفیف اعمال شد.', true);
     } catch (e) {
