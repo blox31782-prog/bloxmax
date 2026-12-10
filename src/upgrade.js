@@ -75,6 +75,19 @@
       '<button class="bm-btn" id="bm-submit-order">ثبت سفارش و ارسال رسید</button><p class="bm-note" id="bm-order-note"></p></div></div>'
   );
 
+  if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
+    const summary = document.createElement('section');
+    summary.className = 'bm-payinfo';
+    summary.innerHTML = '<strong>خلاصه سبد خرید</strong><div id="bm-checkout-items"></div><div class="tot"><span>جمع کالاها</span><span id="bm-checkout-subtotal"></span></div><div class="tot"><span>تخفیف</span><span id="bm-checkout-discount"></span></div><div class="tot"><span>مبلغ قابل پرداخت</span><span id="bm-checkout-total"></span></div><p>کد تخفیف را وارد و اعمال کن تا مبلغ نهایی به‌روزرسانی شود.</p>';
+    const payment = $('bm-payment-info');
+    if (payment) payment.insertAdjacentElement('afterend', summary);
+    const moves = [['items','bm-checkout-items'],['subtot','bm-checkout-subtotal'],['disc','bm-checkout-discount'],['tt','bm-checkout-total']];
+    moves.forEach(([source,target])=>{const node=$(source),parent=$(target);if(node&&parent)parent.appendChild(node);});
+    const discount=document.querySelector('.discount-row'),message=$('discount-msg');
+    if(discount&&summary)summary.appendChild(discount);
+    if(message&&summary)summary.appendChild(message);
+  }
+
   function open(id) { const el = $(id); if (el) el.classList.add('show'); }
   function close(id) { const el = $(id); if (el) el.classList.remove('show'); }
   // Delegate close buttons for dynamically inserted account/checkout dialogs.
