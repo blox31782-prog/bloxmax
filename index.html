@@ -125,7 +125,7 @@ const P=[
 {id:5,n:'بمب',en:'Bomb',c:'معمولی',col:'#c0455a',pr:25000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
 {id:6,n:'کریشن',en:'Creation',c:'افسانه‌ای',col:'#18a05a',pr:310000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'}];
 const fa=n=>Number(n).toLocaleString('fa-IR'),T=n=>fa(n)+' تومان',$=i=>document.getElementById(i);
-let cart={},cat='همه',discountApplied=null;
+let cart={},cat='همه',discountApplied=null;try{const saved=JSON.parse(localStorage.getItem('bloxmax-cart-v1')||'{}');if(saved&&saved.cart&&typeof saved.cart==='object')cart=saved.cart;if(saved&&saved.discount)discountApplied=saved.discount;}catch(e){}window.discountApplied=discountApplied;
 function toast(m){const t=$('ts');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2000)}
 function show(){const q=$('q').value.trim().toLowerCase();
 const l=P.filter(p=>(cat=='همه'||p.c==cat)&&(p.n.includes(q)||p.en.toLowerCase().includes(q)));
@@ -136,13 +136,12 @@ $('q').oninput=show;
 $('g').onclick=e=>{const i=e.target.dataset.i;if(i){const p=P.find(x=>x.id==i);if(!p||p.available===false){toast('این میوه فعلاً ناموجود است');return}cart[i]=(cart[i]||0)+1;draw();toast('به سبد اضافه شد')}};
 function draw(){const ids=Object.keys(cart);let s=0,c=0;
 $('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row">${p.c==='خدمات'?'':'<img src="'+p.im+'" alt="" loading="lazy" decoding="async">'}<span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک میوه اضافه کنید.</div>';
-let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c)}
+let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c);try{localStorage.setItem('bloxmax-cart-v1',JSON.stringify({cart,discount:discountApplied}));}catch(e){}}
 $('items').onclick=e=>{const d=e.target.dataset;if(d.u)cart[d.u]++;if(d.d&&--cart[d.d]<=0)delete cart[d.d];draw()};
 $('cb').onclick=()=>$('ov').classList.add('o');$('cl').onclick=()=>$('ov').classList.remove('o');
 $('ov').onclick=e=>{if(e.target==$('ov'))$('ov').classList.remove('o')};
 $('pay').onclick=()=>{if(!Object.keys(cart).length)return toast('سبد خرید خالی است');
-if(!$('u').value.trim()||!$('ph').value.trim())return toast('نام کاربری و شماره تماس را وارد کنید');
-cart={};draw();$('ov').classList.remove('o');toast('سفارش شما ثبت شد (نمایشی)')};
+$('ov').classList.remove('o');window.location.href='checkout.html'};
 show();draw();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="src/config.js"></script>
