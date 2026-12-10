@@ -304,12 +304,14 @@
     $('pay').onclick = async function () {
       if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
       if (!authRequired()) return;
-      await loadSettings();
-      if (!settings || !settings.payment_card_number || !settings.payment_card_holder) {
-        return toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+      if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
+        await loadSettings();
+        if (!settings || !settings.payment_card_number || !settings.payment_card_holder) return toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+        paymentInfo(); open('bm-checkout'); return;
       }
-      paymentInfo();
-      open('bm-checkout');
+      try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart: cart, discount: (typeof discountApplied !== 'undefined' ? discountApplied : null)})); }
+      catch (e) { return toastSafe('ذخیره سبد خرید ممکن نشد؛ فضای مرورگر را بررسی کن.'); }
+      location.href = 'checkout.html';
     };
   }
   $('bm-submit-order').onclick = async function () {
@@ -334,7 +336,15 @@
         if (p.available === false) throw new Error('یکی از میوه‌های سبد خرید ناموجود شده است؛ آن را از سبد حذف کن.');
         return { product_id: String(p.id), product_name: p.n, quantity: Number(cartObject[id]), unit_price: Number(p.pr) };
       });
-      const total = products.reduce(function (sum, item) { return sum + item.quantity * item.unit_price; }, 0);
+      const subtotal = products.reduce(function (sum, item) { return sum + item.quantity * item.unit_price; }, 0);
+      let discountAmount = 0;
+      const applied = typeof discountApplied !== 'undefined' ? discountApplied : null;
+      if (applied && subtotal >= Number(applied.min_order || 0)) {
+        const eligible = products.reduce(function(sum,item){return sum + ((!applied.products || !applied.products.length || applied.products.includes(Number(item.product_id))) ? item.quantity * item.unit_price : 0);},0);
+        discountAmount = applied.type === 'percent' ? Math.floor(eligible * Number(applied.value) / 100) : Math.min(Number(applied.value), eligible);
+        discountAmount = Math.max(0, Math.min(discountAmount, eligible));
+      }
+      const total = Math.max(0, subtotal - discountAmount);
       const orderId = 'BM-' + Date.now().toString(36).toUpperCase();
       const safeName = file.name.replace(/[^\w.-]/g, '_').slice(-80);
       const path = user.id + '/' + orderId + '/' + Date.now() + '-' + safeName;
@@ -350,7 +360,8 @@
         items: products,
         total_amount: total,
         status: 'awaiting_review',
-        discount_code: (typeof discountApplied !== 'undefined' && discountApplied) ? discountApplied.code : null,
+        discount_code: applied ? applied.code : null,
+        discount_amount: discountAmount,
         receipt_path: path
       });
       if (insert.error) {
@@ -363,6 +374,7 @@
         .catch((error) => console.warn('Order notification failed:', error));
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
+      try { localStorage.removeItem('bloxmax-cart-v1'); } catch (e) {}
       if ($('discount-input')) $('discount-input').value = '';
       if (typeof draw === 'function') draw();
       $('bm-receipt').value = '';
