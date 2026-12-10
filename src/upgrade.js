@@ -361,7 +361,6 @@
         total_amount: total,
         status: 'awaiting_review',
         discount_code: applied ? applied.code : null,
-        discount_amount: discountAmount,
         receipt_path: path
       });
       if (insert.error) {
