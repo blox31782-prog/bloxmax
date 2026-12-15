@@ -183,7 +183,7 @@ show();draw();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="src/config.js"></script>
 <script src="src/cart-discounts.js"></script>
-<script src="src/upgrade.js?v=telegram-alerts-20261205"></script>
+<script src="src/upgrade.js?v=checkout-flow-20261215"></script>
 <script>
 (function(){
   const cfg=window.BLOXYMAX_CONFIG||{};
@@ -269,7 +269,7 @@ show();draw();
  client.auth.onAuthStateChange((event,session)=>{user=session&&session.user||null;if(panel.classList.contains('bmx-open'))checkSession();});
 })();
 </script>
-<script>(function(){const b=document.getElementById("pay");if(b){const saved=localStorage.getItem("bloxmax-cart-v1");if(saved)setTimeout(()=>b.click(),700);}})();</script><style id="bmx-checkout-independent">
+<style id="bmx-checkout-independent">
 body.checkout-page{padding:0!important;background:#f3f5fa!important;color:#17233d}
 html[data-theme="dark"] body.checkout-page{background:#0b1220!important}
 body.checkout-page:before{display:none!important}
