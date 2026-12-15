@@ -277,6 +277,14 @@
       pendingProduct = null;
     }
     await Promise.all([loadSettings(), loadCatalog()]);
+    if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
+      if (!settings || !settings.payment_card_number || !settings.payment_card_holder) {
+        toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+      } else {
+        paymentInfo();
+        open('bm-checkout');
+      }
+    }
     if (typeof window.toast === 'function') window.toast('با موفقیت وارد شدی');
   }
   function authRequired() {
@@ -316,15 +324,20 @@
   if ($('pay')) {
     $('pay').onclick = async function () {
       if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
-      if (!authRequired()) return;
-      if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
-        await loadSettings();
-        if (!settings || !settings.payment_card_number || !settings.payment_card_holder) return toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
-        paymentInfo(); open('bm-checkout'); return;
+      // Always take the customer to the dedicated checkout page first.
+      if (!location.pathname.toLowerCase().endsWith('/checkout.html')) {
+        try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart: cart, discount: (typeof discountApplied !== 'undefined' ? discountApplied : null)})); }
+        catch (e) { return toastSafe('ذخیره سبد خرید ممکن نشد؛ فضای مرورگر را بررسی کن.'); }
+        location.href = 'checkout.html';
+        return;
       }
-      try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart: cart, discount: (typeof discountApplied !== 'undefined' ? discountApplied : null)})); }
-      catch (e) { return toastSafe('ذخیره سبد خرید ممکن نشد؛ فضای مرورگر را بررسی کن.'); }
-      location.href = 'checkout.html';
+      if (!authRequired()) {
+        say('bm-auth-note', 'برای ادامه خرید وارد حساب کاربری شو؛ بعد از ورود فرم پرداخت باز می‌شود.');
+        return;
+      }
+      await loadSettings();
+      if (!settings || !settings.payment_card_number || !settings.payment_card_holder) return toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+      paymentInfo(); open('bm-checkout');
     };
   }
   $('bm-submit-order').onclick = async function () {
@@ -416,6 +429,15 @@
     if (session) {
       await Promise.all([loadSettings(), loadCatalog()]);
       sb.from('profiles').select('username').eq('id',session.user.id).maybeSingle().then(function(r){if(r.data&&r.data.username&&$('bm-roblox')&&!$('bm-roblox').value.trim())$('bm-roblox').value=r.data.username;});
-    } else loadCatalog();
+      if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
+        if (settings && settings.payment_card_number && settings.payment_card_holder) {
+          paymentInfo();
+          open('bm-checkout');
+        } else toastSafe('اطلاعات کارت و صاحب حساب هنوز توسط مدیر تنظیم نشده است.');
+      }
+    } else {
+      loadCatalog();
+      if (location.pathname.toLowerCase().endsWith('/checkout.html')) showAuth('login');
+    }
   });
 })();
