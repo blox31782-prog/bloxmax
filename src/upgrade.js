@@ -24,11 +24,10 @@
     clearTimeout(el._hideTimer);
     el._hideTimer = window.setTimeout(() => { el.style.display = 'none'; }, 4000);
   }
-  if (!window.supabase || !cfg.supabaseUrl || !cfg.supabaseAnonKey) return;
-
-  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+  const hasSupabase = !!(window.supabase && cfg.supabaseUrl && cfg.supabaseAnonKey);
+  const sb = hasSupabase ? window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storage: window.localStorage, storageKey: 'bloxmax-auth-v1' }
-  });
+  }) : null;
   let session = null;
   let mode = 'login';
   let pendingProduct = null;
@@ -90,6 +89,17 @@
 
   function open(id) { const el = $(id); if (el) el.classList.add('show'); }
   function close(id) { const el = $(id); if (el) el.classList.remove('show'); }
+  // Keep the checkout visible even if Supabase's browser client/config fails to load.
+  if (!sb) {
+    if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
+      const info = $('bm-payment-info');
+      if (info) info.textContent = 'اتصال به سامانه سفارش موقتاً برقرار نشد. صفحه را تازه‌سازی کن؛ اگر مشکل ادامه داشت با پشتیبانی تماس بگیر.';
+      const submit = $('bm-submit-order');
+      if (submit) { submit.disabled = true; submit.textContent = 'اتصال برقرار نیست'; }
+      open('bm-checkout');
+    }
+    return;
+  }
   // Delegate close buttons for dynamically inserted account/checkout dialogs.
   document.addEventListener('click', function (event) {
     const button = event.target.closest('[data-close]');
