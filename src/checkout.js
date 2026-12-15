@@ -67,11 +67,17 @@
     products = p.data || [];
     settings = s.data;
     renderCart(); renderPayment();
-    const profile = await db.from('profiles').select('phone,username').eq('id',user.id).maybeSingle();
-    if (profile.data) {
-      if (profile.data.phone && !$('phone').value) $('phone').value = profile.data.phone;
-      if (profile.data.username && !$('roblox').value) $('roblox').value = profile.data.username;
+    const profile = await db.from('profiles').select('phone').eq('id',user.id).maybeSingle();
+    if (profile.error) throw profile.error;
+    if (profile.data && profile.data.phone && !$('phone').value) $('phone').value = profile.data.phone;
+    // Revalidate a cart-restored discount against the live public policy; expired or exhausted codes are cleared.
+    if (discount && discount.code) {
+      const d = await db.from('discount_codes').select('code,discount_type,discount_value,min_order,applies_to_product_ids').eq('code',String(discount.code).toUpperCase()).eq('active',true).maybeSingle();
+      if (d.error) throw d.error;
+      if (!d.data) discount = null;
+      else discount = {code:d.data.code,type:d.data.discount_type,value:Number(d.data.discount_value),min_order:Number(d.data.min_order||0),products:(d.data.applies_to_product_ids||[]).map(Number)};
     }
+    renderCart();
   }
   async function refreshAuth() {
     const r = await db.auth.getSession();
