@@ -80,6 +80,28 @@ html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0
 :where(button,.btn,.primary,.accountbtn,.cartbtn):hover{filter:brightness(1.035)}
 :where(button,.btn,.primary,.accountbtn,.cartbtn):focus-visible{outline:3px solid #2585e866;outline-offset:2px}
 </style><link rel="stylesheet" href="src/responsive.css?v=20261208">
+
+<style id="bloximax-services-polish">
+#services{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#services:before{content:"🎮";display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(135deg,#d9f4ff,#e9e1ff);font-size:22px;box-shadow:0 6px 16px #1769c21c}
+main>.w{}
+#services+p{margin:0 0 18px!important;color:var(--mut);font-size:14px}
+#services-g{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+#services-g .p{position:relative;overflow:hidden;isolation:isolate;min-height:230px;padding:20px;border:1px solid #b9d8f3;background:linear-gradient(145deg,var(--card) 0%,var(--bg) 100%);box-shadow:0 12px 28px #145b9912;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+#services-g .p:before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:5px;background:linear-gradient(90deg,#1769c2,#28b8d5,#8b6cf6)}
+#services-g .p:after{content:"✦";position:absolute;top:13px;left:16px;color:#65aaff;font-size:26px;opacity:.5}
+#services-g .p:hover{transform:translateY(-4px);border-color:#72b8ef;box-shadow:0 18px 34px #145b9925}
+#services-g .p h3{font-size:19px;margin:6px 0 8px;padding-inline-end:30px}
+#services-g .p .product-desc{display:block;min-height:44px;line-height:1.9;margin:3px 0 8px;color:var(--mut);font-size:13px}
+#services-g .p .stock{align-self:flex-start;margin:5px 0 8px;padding:4px 11px;border:1px solid #1d9a5730}
+#services-g .p .price{font-size:21px;margin:6px 0 14px}
+#services-g .p .add{border-radius:12px;padding:11px 14px;background:linear-gradient(110deg,#1769c2,#238edb);color:white;box-shadow:0 7px 16px #1769c233}
+#services-g .p .add:disabled{background:#8797aa;box-shadow:none}
+html[data-theme="dark"] #services-g .p{background:linear-gradient(145deg,#172b43,#102038);border-color:#355574}
+html[data-theme="dark"] #services:before{background:linear-gradient(135deg,#203e5b,#34305f)}
+@media(max-width:600px){#services-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#services-g .p{min-height:220px;padding:14px}#services-g .p h3{font-size:16px}#services-g .p .price{font-size:17px}#services-g .p .product-desc{font-size:12px;min-height:40px}}
+@media(max-width:380px){#services-g{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head><body>
 <header><div class="w"><a class="brand" href="#"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbrand-logo.png&w=72&h=72&fit=contain&output=webp&q=72" width="36" height="36" loading="eager" decoding="async" alt="لوگوی بلاکس‌مکس">بلاکس‌مکس</a>
 <nav><a href="#shop">محصولات</a><a href="#how">نحوه خرید</a><a href="#faq">سوالات متداول</a></nav><a class="accountbtn" id="accountbtn" href="account.html">ورود / ثبت‌نام</a>
