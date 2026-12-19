@@ -38,3 +38,69 @@ html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0
 :where(button,.btn,.primary,.accountbtn,.cartbtn){transition:transform .18s ease,box-shadow .18s ease,filter .18s ease}
 :where(button,.btn,.primary,.accountbtn,.cartbtn):hover{filter:brightness(1.035)}
 :where(button,.btn,.primary,.accountbtn,.cartbtn):focus-visible{outline:3px solid #2585e866;outline-offset:2px}
+
+
+/* Admin responsive layout: phone, tablet and desktop */
+.wrap{width:min(100%,1450px);min-width:0}
+header, .dashhead, .section-heading, .staff-add, .staff-toolbar{min-width:0}
+.table{width:100%;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-inline:contain}
+.table table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0}
+.table th,.table td{white-space:normal;overflow-wrap:anywhere}
+.table td button{white-space:nowrap;margin:2px}
+.tabs{max-width:100%;overflow-x:auto;flex-wrap:nowrap;padding:2px 1px 8px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.tabs button{flex:0 0 auto;white-space:nowrap}
+.formgrid>*{min-width:0}
+.staff-add>*{min-width:0}
+#ticket-thread-messages{min-width:0;overflow-wrap:anywhere}
+#ticket-thread textarea{width:100%;max-width:100%}
+@media(max-width:900px){
+ .wrap{padding:18px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staff-add{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .staff-add>div:first-child,.staff-add #staff-add-msg,.staff-add #staff-add-results{grid-column:1/-1}
+}
+@media(max-width:600px){
+ body{font-size:14px}
+ .wrap{padding:12px}
+ header{padding:48px 2px 16px;gap:8px;align-items:flex-start;flex-wrap:wrap}
+ header b{font-size:20px}
+ header span{font-size:12px;align-self:center}
+ header a{margin-right:auto;padding:8px 10px;font-size:12px}
+ .login{width:100%;max-width:100%;margin:24px auto;padding:18px}
+ .dashhead{padding:12px 0 16px;align-items:center}
+ .dashhead h1{font-size:20px}
+ .dashhead #logout{padding:9px 13px}
+ .cards{gap:9px;margin-top:12px}
+ .cards article{padding:13px;border-radius:14px}
+ .cards small{font-size:11px}
+ .cards strong{font-size:23px}
+ .tabs{gap:7px;margin:16px 0}
+ .tabs button{padding:10px 12px;font-size:12px}
+ .panel{padding:14px;margin-top:14px;border-radius:15px}
+ .panel h2{font-size:18px}
+ .panel>p{line-height:1.9}
+ .formgrid{grid-template-columns:minmax(0,1fr);gap:8px}
+ input,textarea,select{font-size:16px;padding:11px 12px}
+ button{min-height:42px;padding:9px 13px;font-size:13px}
+ .table{border-radius:11px}
+ .table th,.table td{padding:10px;font-size:12px}
+ .table table{min-width:680px}
+ .staff-toolbar{grid-template-columns:minmax(0,1fr);gap:8px}
+ .staff-add{grid-template-columns:minmax(0,1fr);padding:13px;gap:8px}
+ .staff-add>div:first-child,.staff-add #staff-add-msg,.staff-add #staff-add-results{grid-column:1}
+ .staff-add #staff-add-results article{align-items:flex-start;flex-direction:column}
+ .section-heading{align-items:stretch}
+ .staff-total{min-width:0;align-self:flex-start;padding:8px 14px}
+ .thread{padding:12px}
+ #ticket-thread-title{font-size:16px;overflow-wrap:anywhere}
+ #theme-toggle{top:10px!important;left:10px!important}
+}
+@media(max-width:380px){
+ .wrap{padding:9px}
+ .cards{gap:7px}
+ .cards article{padding:10px}
+ .cards strong{font-size:20px}
+ .dashhead h1{font-size:18px}
+ header b{font-size:18px}
+}
