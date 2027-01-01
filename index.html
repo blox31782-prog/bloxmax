@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>بلاکس‌مکس | فروشگاه میوه‌های بلاکس فروتس</title>
+<title>بلاکس‌مکس | فروش کانفیگ V2Ray، اشتراک اینترنت و DNS</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#f2f8ff;--card:#fff;--ink:#102b4e;--mut:#58718f;--pu:#1769c2;--or:#f59e0b;--bl:#1677e8;--line:#d5e5f5;--safe-t:env(safe-area-inset-top,0px)}
@@ -83,7 +83,7 @@ html[data-theme="dark"] #theme-toggle:hover{box-shadow:0 12px 28px #0006,inset 0
 
 <style id="bloximax-services-polish">
 #services{display:flex;align-items:center;gap:10px;margin-bottom:12px}
-#services:before{content:"🎮";display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(135deg,#d9f4ff,#e9e1ff);font-size:22px;box-shadow:0 6px 16px #1769c21c}
+#services:before{content:"🌐";display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:14px;background:linear-gradient(135deg,#d9f4ff,#e9e1ff);font-size:22px;box-shadow:0 6px 16px #1769c21c}
 main>.w{}
 #services+p{margin:0 0 18px!important;color:var(--mut);font-size:14px}
 #services-g{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
@@ -126,67 +126,83 @@ html[data-theme="dark"] #services:before{background:linear-gradient(135deg,#203e
 html[data-theme="dark"] .bmx-footer{background:linear-gradient(180deg,#15243a,#0d1728)}
 html[data-theme="dark"] .bmx-footer-trust{background:#15243a;border-color:var(--line)}
 </style>
-</head><body>
-<header><div class="w"><a class="brand" href="#"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbrand-logo.png&w=72&h=72&fit=contain&output=webp&q=72" width="36" height="36" loading="eager" decoding="async" alt="لوگوی بلاکس‌مکس">بلاکس‌مکس</a>
-<nav><a href="#shop">محصولات</a><a href="#how">نحوه خرید</a><a href="#faq">سوالات متداول</a></nav><a class="accountbtn" id="accountbtn" href="account.html">ورود / ثبت‌نام</a>
+<style id="blox-network-store">
+.brand{gap:11px}.brand-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(135deg,#1479e8,#8155ef);color:#fff;font-size:14px;font-weight:900;letter-spacing:-1px;box-shadow:0 8px 20px #1769c233}
+.hero{position:relative;overflow:hidden;background:radial-gradient(circle at 80% 20%,#3c8ff455,transparent 28%),linear-gradient(118deg,#0b1831 0%,#102e59 52%,#254ca4 100%);padding:62px 0 76px}
+.hero:after{content:"";position:absolute;inset:auto -8% -170px 35%;height:300px;border:1px solid #ffffff20;border-radius:50%;transform:rotate(-13deg);pointer-events:none}
+.hero .w{position:relative;z-index:1;grid-template-columns:1.15fr .85fr}
+.hero h1{max-width:650px;font-size:clamp(29px,4.6vw,49px);letter-spacing:-.7px}
+.hero p{max-width:55ch;color:#dceaff;line-height:2.1}
+.hero .cta{background:linear-gradient(110deg,#fff,#dbeaff);color:#144d9c;box-shadow:0 12px 28px #020b1c55}
+.network-visual{min-height:260px;position:relative;display:grid;place-items:center}
+.network-core{width:190px;height:190px;border:1px solid #a7d3ff66;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2e7fe455 0%,#122e5b80 58%,transparent 70%);box-shadow:0 0 55px #3988ff35,inset 0 0 35px #55a2ff22}
+.network-core span{display:grid;place-items:center;width:112px;height:112px;border-radius:30px;background:linear-gradient(145deg,#ffffff20,#ffffff08);border:1px solid #ffffff55;color:white;font-size:29px;font-weight:900;box-shadow:0 15px 35px #020b1c66}
+.network-pill{position:absolute;padding:8px 15px;border:1px solid #ffffff40;border-radius:99px;background:#ffffff13;color:#eef7ff;font-size:12px;font-weight:800;backdrop-filter:blur(10px)}
+.network-pill.one{top:20px;right:12%}.network-pill.two{right:0;bottom:42px}.network-pill.three{left:5%;top:58px}.network-pill.four{left:13%;bottom:15px}
+.trust{margin-top:-24px;z-index:2}
+#shop{margin-top:42px}
+.section-lead{margin:-7px 0 18px;color:var(--mut);font-size:14px}
+#chips{display:flex;gap:7px;flex-wrap:wrap}
+#chips .chip{font-size:12px}
+.catalog-note{margin:12px 0 0;color:var(--mut);font-size:12px}
+#dns{scroll-margin-top:90px}
+.dns-panel{margin-top:40px;padding:24px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,var(--card),var(--bg));display:grid;grid-template-columns:1.1fr 1fr;gap:20px;align-items:center}
+.dns-panel h2{margin:0 0 7px}.dns-panel p{margin:0;color:var(--mut);font-size:13px;line-height:2}
+.dns-points{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.dns-point{padding:14px 10px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:12px;font-weight:800}
+.dns-point span{display:block;margin-bottom:6px;font-size:23px}
+.steps div{line-height:2}.steps b{color:var(--pu)}
+.bmx-footer-brand{gap:10px}.bmx-footer-brand .brand-mark{width:48px;height:48px}
+.bmx-footer-about p{max-width:46ch}
+.cart-mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:11px;background:linear-gradient(135deg,#dceeff,#eee7ff);color:#1769c2;font-weight:900}
+#bmx-help-launch{background:linear-gradient(110deg,#1769c2,#268fdf)!important}
+.bmx-help-head{background:linear-gradient(110deg,#1769c2,#268fdf)!important}
+.bmx-help-primary,.bmx-help-reply button{background:#1769c2!important}
+@media(max-width:760px){.hero{padding:40px 0 62px}.hero .w{grid-template-columns:1fr}.network-visual{min-height:210px}.network-core{width:150px;height:150px}.network-core span{width:92px;height:92px;font-size:24px}.network-pill.one{top:8px}.dns-panel{grid-template-columns:1fr;padding:18px}.dns-points{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:420px){.network-visual{min-height:185px}.network-pill{font-size:10px;padding:6px 10px}.dns-point{padding:11px 5px;font-size:11px}}
+html[data-theme="dark"] .dns-panel{background:linear-gradient(125deg,#152c48,#102038)}
+</style></head><body>
+<header><div class="w"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">BM</span><span>بلاکس‌مکس</span></a>
+<nav><a href="#shop">کانفیگ‌ها و پلن‌ها</a><a href="#dns">سرویس DNS</a><a href="#how">راهنمای خرید</a><a href="#faq">سؤالات متداول</a></nav><a class="accountbtn" id="accountbtn" href="account.html">ورود / ثبت‌نام</a>
 <button class="cartbtn" id="cb" aria-label="سبد خرید">سبد خرید<b id="cc">۰</b></button></div></header>
 
-<section class="hero"><div class="w"><div><h1>میوه‌های بلاکس فروتس، سریع و مطمئن</h1>
-<p>بلاکس‌مکس مرجع خرید میوه و آیتم بازی بلاکس فروتس در ایران؛ تحویل سریع، پشتیبانی ۲۴ ساعته و پرداخت امن.</p><a class="cta" href="#shop">مشاهده محصولات</a></div>
-<div class="pics"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-1.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 1" width="180" height="180" loading="eager" decoding="async"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-2.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 2" width="180" height="180" loading="eager" decoding="async"><img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbanner-fruit-3.png&w=180&h=180&fit=contain&output=webp&q=72" alt="میوه بلاکس فروتس 3" width="180" height="180" loading="eager" decoding="async"></div></div></section>
+<section class="hero"><div class="w"><div><h1>کانفیگ و DNS؛ سرویس اینترنتی متناسب با نیازت</h1>
+<p>در بلاکس‌مکس پلن‌های کانفیگ V2Ray، اشتراک‌های حجمی و زمانی و سرویس‌های DNS را مقایسه کن، سفارش بده و وضعیت تحویل را از حساب کاربری پیگیری کن.</p><a class="cta" href="#shop">مشاهده پلن‌ها</a></div>
+<div class="network-visual" aria-label="نمای گرافیکی سرویس‌های شبکه"><div class="network-core"><span>BM</span></div><span class="network-pill one">VLESS</span><span class="network-pill two">DNS</span><span class="network-pill three">VMess</span><span class="network-pill four">Secure Config</span></div></div></section>
 
-<main class="w"><div class="trust"><div>تحویل فوری</div><div>پرداخت امن</div><div>پشتیبانی ۲۴ ساعته</div><div>ضمانت اصالت</div></div>
-<h2 id="shop">پرطرفدارترین میوه‌ها</h2>
-<div class="tools"><input id="q" type="search" placeholder="جستجوی میوه..." aria-label="جستجو"><span id="chips"></span></div>
-<div class="grid" id="g"></div>
-
-<h2 id="services">خدمات بازی</h2>
-<p style="color:var(--mut);margin-top:-8px">خدمات Blox Fruits با قیمت مشخص؛ بدون تصویر محصول.</p>
-<div class="grid" id="services-g"></div>
-
-<h2 id="how">نحوه خرید</h2>
-<div class="steps"><div><b>میوه را انتخاب کنید</b>میوه دلخواه را به سبد خرید اضافه کنید.</div><div><b>تکمیل سفارش</b>مشخصات و اطلاعات موردنیاز را در صفحه تسویه‌حساب وارد کنید.</div><div><b>پرداخت و ارسال رسید</b>رسید پرداخت را در صفحه سفارش بارگذاری کنید تا بررسی شود.</div></div>
-
-<h2 id="faq">سوالات متداول</h2>
-<details><summary>برای خرید حتما باید ثبت‌نام کنم؟</summary><p>برای ثبت سفارش باید حساب کاربری داشته باشید؛ مشاهده محصولات بدون ورود آزاد است.</p></details>
-<details><summary>میوه چقدر طول می‌کشد تا تحویل شود؟</summary><p>معمولا کمتر از ۳۰ دقیقه بعد از تایید پرداخت.</p></details>
-<details><summary>پرداخت امن است؟</summary><p>در این نسخه پرداخت کارت‌به‌کارت و ارسال رسید برای بررسی مدیر در نظر گرفته شده است.</p></details>
+<main class="w">
+<div class="trust"><div>تحویل دیجیتال سفارش</div><div>پلن‌های متنوع</div><div>پیگیری از حساب کاربری</div><div>پشتیبانی مشتریان</div></div>
+<section aria-labelledby="shop">
+<h2 id="shop">فروشگاه کانفیگ و اشتراک اینترنت</h2>
+<p class="section-lead">پلن موردنظرت را بر اساس نوع سرویس، حجم و مدت اعتبار انتخاب کن. جزئیات هر پلن در توضیحات محصول نوشته می‌شود.</p>
+<div class="tools"><input id="q" type="search" placeholder="جستجوی کانفیگ، پروتکل، حجم یا مدت..." aria-label="جستجوی پلن"><span id="chips"></span></div>
+<div class="grid" id="g"><div class="empty">در حال دریافت پلن‌ها...</div></div>
+<p class="catalog-note">مشخصات، قیمت و موجودی هر سرویس بر اساس اطلاعاتی است که در پنل مدیریت ثبت می‌شود.</p>
+</section>
+<section class="dns-panel" aria-labelledby="dns">
+<div><h2 id="dns">سرویس‌های DNS و خدمات شبکه</h2><p>پلن‌های DNS، سرویس‌های اختصاصی و خدمات مرتبط با شبکه در همین فروشگاه قابل تعریف و خرید هستند. برای مشاهده گزینه‌های فعال، دسته «سرویس DNS» را از فهرست محصولات انتخاب کن.</p></div>
+<div class="dns-points"><div class="dns-point"><span>🌐</span>DNS عمومی</div><div class="dns-point"><span>⚡</span>DNS بازی</div><div class="dns-point"><span>🔒</span>DNS اختصاصی</div></div>
+</section>
+<h2 id="how">مراحل خرید و دریافت سرویس</h2>
+<div class="steps"><div><b>۱. انتخاب پلن</b>نوع کانفیگ یا سرویس DNS را بررسی کن و محصول مناسب را به سبد خرید اضافه کن.</div><div><b>۲. ثبت سفارش</b>شماره تماس و توضیحات لازم، مثل سیستم‌عامل یا برنامه مورد استفاده را وارد کن.</div><div><b>۳. پرداخت و دریافت</b>پرداخت را انجام بده و رسید را ارسال کن؛ پس از بررسی، اطلاعات سرویس از طریق داشبورد سفارش در دسترس قرار می‌گیرد.</div></div>
+<h2 id="faq">سؤالات متداول</h2>
+<details><summary>چه نوع کانفیگ‌هایی در فروشگاه قرار می‌گیرند؟</summary><p>مدیر فروشگاه می‌تواند محصولات V2Ray مانند VLESS، VMess، Trojan و Shadowsocks و همچنین پلن‌های حجمی یا زمانی را ثبت کند.</p></details>
+<details><summary>مشخصات حجم و مدت اعتبار هر پلن کجا نمایش داده می‌شود؟</summary><p>حجم، مدت اعتبار، پروتکل، تعداد دستگاه و توضیحات هر سرویس در کارت همان محصول ثبت می‌شود.</p></details>
+<details><summary>بعد از پرداخت چطور کانفیگ را دریافت کنم؟</summary><p>پس از بررسی سفارش، اطلاعات اتصال یا راهنمای فعال‌سازی در بخش سفارش‌های من در داشبورد قرار می‌گیرد.</p></details>
+<details><summary>آیا همه DNSها روی تمام اپراتورها و دستگاه‌ها کار می‌کنند؟</summary><p>خیر؛ سازگاری سرویس به ارائه‌دهنده، شبکه و دستگاه بستگی دارد. توضیحات و شرایط هر محصول را پیش از خرید بررسی کن.</p></details>
 </main>
 <footer class="bmx-footer">
-  <div class="w">
-    <div class="bmx-footer-grid">
-      <section class="bmx-footer-about" aria-label="درباره بلاکس‌مکس">
-        <a class="bmx-footer-brand" href="#" aria-label="صفحه اصلی بلاکس‌مکس">
-          <img src="https://wsrv.nl/?url=raw.githubusercontent.com%2Fblox31782-prog%2Fbloxmax%2Fmain%2Fassets%2Fbrand-logo.png&w=96&h=96&fit=contain&output=webp&q=75" width="48" height="48" loading="lazy" decoding="async" alt="لوگوی بلاکس‌مکس">
-          <span>بلاکس‌مکس</span>
-        </a>
-        <h3>فروشگاه میوه و خدمات Blox Fruits</h3>
-        <p>در بلاکس‌مکس می‌توانید میوه‌ها و خدمات بازی را مشاهده و سفارش خود را به‌سادگی ثبت کنید. برای پیگیری سفارش یا دریافت راهنمایی، از بخش پشتیبانی استفاده کنید.</p>
-        <a class="bmx-footer-cta" href="account.html">ورود به حساب کاربری</a>
-      </section>
-      <section class="bmx-footer-col">
-        <h3>دسترسی سریع</h3>
-        <a href="#shop">فروشگاه و محصولات</a>
-        <a href="#services">خدمات بازی</a>
-        <a href="#how">راهنمای خرید</a>
-        <a href="#faq">سوالات متداول</a>
-      </section>
-      <section class="bmx-footer-col">
-        <h3>حساب کاربری</h3>
-        <a href="account.html">ورود / ثبت‌نام</a>
-        <a href="dashboard.html">سفارش‌های من</a>
-        <a href="dashboard.html">پیگیری درخواست پشتیبانی</a>
-        <a href="#faq">راهنمای پرداخت</a>
-      </section>
-      <section class="bmx-footer-trust">
-        <div class="bmx-footer-shield" aria-hidden="true">✓</div>
-        <h3>خرید با خیال راحت</h3>
-        <p>اطلاعات سفارش را از طریق حساب کاربری خود پیگیری کنید و در صورت نیاز با پشتیبانی در ارتباط باشید.</p>
-        <div class="bmx-footer-points"><span>✓ پیگیری سفارش</span><span>✓ پشتیبانی مشتریان</span><span>✓ نمایش وضعیت موجودی</span></div>
-      </section>
-    </div>
-    <div class="bmx-footer-bottom"><span>© ۱۴۰۵ بلاکس‌مکس – تمامی حقوق محفوظ است.</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">بازگشت به بالای صفحه ↑</a></div>
-  </div>
+<div class="w"><div class="bmx-footer-grid">
+<section class="bmx-footer-about" aria-label="درباره بلاکس‌مکس">
+<a class="bmx-footer-brand" href="#"><span class="brand-mark" aria-hidden="true">BM</span><span>بلاکس‌مکس</span></a>
+<h3>فروشگاه خدمات اینترنتی و دیجیتال</h3>
+<p>در بلاکس‌مکس می‌توانی کانفیگ‌های V2Ray، اشتراک‌های حجمی و زمانی و سرویس‌های DNS را مشاهده و سفارش خود را از طریق حساب کاربری پیگیری کنی.</p>
+<a class="bmx-footer-cta" href="account.html">ورود به حساب کاربری</a>
+</section>
+<section class="bmx-footer-col"><h3>دسترسی سریع</h3><a href="#shop">کانفیگ‌ها و اشتراک‌ها</a><a href="#dns">سرویس DNS</a><a href="#how">راهنمای خرید</a><a href="#faq">سؤالات متداول</a></section>
+<section class="bmx-footer-col"><h3>حساب کاربری</h3><a href="account.html">ورود / ثبت‌نام</a><a href="dashboard.html">سفارش‌های من</a><a href="dashboard.html">پیگیری پشتیبانی</a><a href="checkout.html">تسویه‌حساب</a></section>
+<section class="bmx-footer-trust"><div class="bmx-footer-shield" aria-hidden="true">✓</div><h3>خرید و پیگیری شفاف</h3><p>مشخصات هر محصول را قبل از خرید بررسی کن و اطلاعات تحویل سرویس را از حساب کاربری خود دریافت کن.</p><div class="bmx-footer-points"><span>✓ مشاهده وضعیت سفارش</span><span>✓ ثبت اطلاعات تحویل</span><span>✓ ارتباط با پشتیبانی</span></div></section>
+</div><div class="bmx-footer-bottom"><span>© ۱۴۰۶ بلاکس‌مکس – تمامی حقوق محفوظ است.</span><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">بازگشت به بالای صفحه ↑</a></div></div>
 </footer>
 
 <div class="ov" id="ov"><div class="dr"><button class="x" id="cl" aria-label="بستن">×</button><h3 style="margin:0">سبد خرید</h3><div id="items"></div>
@@ -196,26 +212,18 @@ html[data-theme="dark"] .bmx-footer-trust{background:#15243a;border-color:var(--
 
 
 <script>
-const P=[
-{id:1,n:'بودا',en:'Buddha',c:'افسانه‌ای',col:'#e0a100',pr:185000,old:210000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
-{id:2,n:'دارک',en:'Dark',c:'نادر',col:'#7a2bd0',pr:95000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
-{id:3,n:'کنترل',en:'Control',c:'افسانه‌ای',col:'#2f6bff',pr:240000,old:265000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
-{id:4,n:'بلیزارد',en:'Blizzard',c:'نادر',col:'#1fa5c9',pr:130000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
-{id:5,n:'بمب',en:'Bomb',c:'معمولی',col:'#c0455a',pr:25000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'},
-{id:6,n:'کریشن',en:'Creation',c:'افسانه‌ای',col:'#18a05a',pr:310000,im:'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 160 160%22%3E%3Crect width=%22160%22 height=%22160%22 rx=%2224%22 fill=%22%23eee8ff%22/%3E%3Ctext x=%2280%22 y=%22100%22 text-anchor=%22middle%22 font-size=%2276%22%3E%F0%9F%8D%8D%3C/text%3E%3C/svg%3E'}];
+const P=[];
 const fa=n=>Number(n).toLocaleString('fa-IR'),T=n=>fa(n)+' تومان',$=i=>document.getElementById(i);
-let cart={},cat='همه',discountApplied=null;try{const saved=JSON.parse(localStorage.getItem('bloxmax-cart-v1')||'{}');if(saved&&saved.cart&&typeof saved.cart==='object')cart=saved.cart;if(saved&&saved.discount)discountApplied=saved.discount;}catch(e){}window.discountApplied=discountApplied;
+let cart={},cat='همه',discountApplied=null;try{const saved=JSON.parse(localStorage.getItem('bloxmax-network-cart-v1')||'{}');if(saved&&saved.cart&&typeof saved.cart==='object')cart=saved.cart;if(saved&&saved.discount)discountApplied=saved.discount;}catch(e){}window.discountApplied=discountApplied;
 function toast(m){const t=$('ts');t.textContent=m;t.style.display='block';clearTimeout(t._);t._=setTimeout(()=>t.style.display='none',2000)}
-function show(){const q=$('q').value.trim().toLowerCase();
-const l=P.filter(p=>(cat=='همه'||p.c==cat)&&(p.n.includes(q)||p.en.toLowerCase().includes(q)));
-$('g').innerHTML=l.length?l.map(p=>`<div class="p"><div class="im"><img src="${p.im}" alt="${p.n}" loading="lazy" decoding="async"></div><h3>${p.n}</h3><small>${p.en}</small><span class="tag" style="background:${p.col}">${p.c}</span><span class="stock ${p.available===false?'out':'in'}">${p.available===false?'ناموجود':'موجود'}</span><div class="price">${T(p.pr)}${p.old?`<s>${fa(p.old)}</s>`:''}</div><button class="add" data-i="${p.id}" ${p.available===false?'disabled':''}>${p.available===false?'ناموجود':'افزودن به سبد'}</button></div>`).join(''):'<div class="empty">میوه‌ای پیدا نشد.</div>'}
-$('chips').innerHTML=['همه','معمولی','نادر','افسانه‌ای'].map(c=>`<button class="chip${c=='همه'?' on':''}">${c}</button>`).join(' ');
-$('chips').onclick=e=>{if(e.target.className.includes('chip')){cat=e.target.textContent;[...$('chips').children].forEach(b=>b.classList.toggle('on',b==e.target));show()}};
-$('q').oninput=show;
+function show(){$('g').innerHTML='<div class="empty">در حال دریافت پلن‌های فعال...</div>';}
+ $('chips').innerHTML='<button class="chip on">همه</button>';
+ $('chips').onclick=e=>{if(e.target.classList.contains('chip')){cat=e.target.textContent;[...$('chips').children].forEach(b=>b.classList.toggle('on',b===e.target));show();}};
+ $('q').oninput=show;
 $('g').onclick=e=>{const i=e.target.dataset.i;if(i){const p=P.find(x=>x.id==i);if(!p||p.available===false){toast('این میوه فعلاً ناموجود است');return}cart[i]=(cart[i]||0)+1;draw();toast('به سبد اضافه شد')}};
 function draw(){const ids=Object.keys(cart);let s=0,c=0;
-$('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row">${p.c==='خدمات'?'':'<img src="'+p.im+'" alt="" loading="lazy" decoding="async">'}<span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک میوه اضافه کنید.</div>';
-let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c);try{localStorage.setItem('bloxmax-cart-v1',JSON.stringify({cart,discount:discountApplied}));}catch(e){}}
+$('items').innerHTML=ids.length?ids.map(i=>{const p=P.find(x=>x.id==i),q=cart[i];s+=p.pr*q;c+=q;return `<div class="row">${p.c==='خدمات'?'':'<img src="'+p.im+'" alt="" loading="lazy" decoding="async">'}<span>${p.n}<br><small>${T(p.pr)}</small></span><button data-d="${i}">−</button><b>${fa(q)}</b><button data-u="${i}">+</button></div>`}).join(''):'<div class="empty">سبد خرید خالی است. یک پلن به سبد خرید اضافه کنید.</div>';
+let discount=0;if(discountApplied&&s>=discountApplied.min_order){const eligible=ids.reduce((sum,id)=>{const p=P.find(x=>x.id==id);return sum+((!discountApplied.products.length||discountApplied.products.includes(Number(id)))?p.pr*cart[id]:0)},0);discount=discountApplied.type==='percent'?Math.floor(eligible*discountApplied.value/100):Math.min(discountApplied.value,eligible);discount=Math.max(0,Math.min(discount,eligible));} $('subtot').textContent=T(s);$('disc').textContent=discount?'-'+T(discount):T(0);$('tt').textContent=T(Math.max(0,s-discount));$('cc').textContent=fa(c);try{localStorage.setItem('bloxmax-network-cart-v1',JSON.stringify({cart,discount:discountApplied}));}catch(e){}}
 $('items').onclick=e=>{const d=e.target.dataset;if(d.u)cart[d.u]++;if(d.d&&--cart[d.d]<=0)delete cart[d.d];draw()};
 $('cb').onclick=()=>$('ov').classList.add('o');$('cl').onclick=()=>$('ov').classList.remove('o');
 $('ov').onclick=e=>{if(e.target==$('ov'))$('ov').classList.remove('o')};
@@ -225,7 +233,7 @@ show();draw();
 </script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="src/config.js"></script>
 <script src="src/cart-discounts.js"></script>
-<script src="src/upgrade.js?v=checkout-flow-20261215"></script>
+<script src="src/upgrade.js?v=network-store-20270101"></script>
 <script>
 (function(){
   const cfg=window.BLOXYMAX_CONFIG||{};
@@ -268,9 +276,9 @@ show();draw();
 
 <button id="bmx-help-launch" type="button" aria-expanded="false" aria-controls="bmx-help-panel"><span class="bmx-bubble">☏</span> پشتیبانی آنلاین</button>
 <section id="bmx-help-panel" aria-label="پشتیبانی آنلاین" aria-hidden="true">
- <div class="bmx-help-head"><div class="bmx-avatar">💬</div><div class="bmx-headcopy"><strong>پشتیبانی فروشگاه BLOXIMAX</strong><small>پاسخگوی سوالات شما هستیم</small></div><button id="bmx-help-close" type="button" aria-label="بستن">×</button></div>
+ <div class="bmx-help-head"><div class="bmx-avatar">💬</div><div class="bmx-headcopy"><strong>پشتیبانی کانفیگ و DNS بلاکس‌مکس</strong><small>پاسخگوی سوالات شما هستیم</small></div><button id="bmx-help-close" type="button" aria-label="بستن">×</button></div>
  <div class="bmx-help-content" id="bmx-help-content">
-  <div class="bmx-help-welcome">سلام 👋<br>برای پیگیری سفارش یا دریافت راهنمایی، شماره سفارش و پیام خود را وارد کنید.</div>
+  <div class="bmx-help-welcome">سلام 👋<br>برای راهنمایی خرید کانفیگ، DNS یا پیگیری سفارش، پیام خود را ارسال کن.</div>
   <div id="bmx-help-auth" class="bmx-help-status"></div>
   <form id="bmx-help-start">
    <label class="bmx-help-label" for="bmx-help-order">شماره سفارش (اختیاری)</label><input id="bmx-help-order" maxlength="80" placeholder="مثلاً شماره سفارش شما">
