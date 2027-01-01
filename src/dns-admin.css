@@ -1,0 +1,16 @@
+/* DNS controls in the owner console. */
+.dns-admin-panel{border-color:#5b427d!important}
+.dns-admin-form{display:grid;gap:8px;background:#111019;border:1px solid #3a304a;border-radius:16px;padding:18px;margin:15px 0 24px}
+.dns-admin-form h3{margin:0 0 8px;color:#e9ddff}
+.dns-admin-form label{font-size:12px;color:#c5b9d8}
+.dns-admin-form input,.dns-admin-form select,.dns-admin-form textarea{background:#0b0c10!important;color:#f4f0fb!important;border-color:#403552!important}
+.dns-admin-form .formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dns-admin-panel code{direction:ltr;display:inline-block;background:#211a2e;color:#decfff;border:1px solid #493765;border-radius:6px;padding:3px 7px}
+.dns-admin-panel small{display:block;color:#aaa2b8;margin-top:4px}
+.dns-success{color:#6ee7b7}.dns-error{color:#fda4af}
+@media(max-width:700px){.dns-admin-form .formgrid{grid-template-columns:1fr}}
+/* Keep the admin surface on the same charcoal/purple palette. */
+html[data-theme="dark"]{--bg:#0b0c10!important;--surface:#14131b!important;--surface2:#1d1927!important;--line:#332b42!important;--muted:#aaa2b8!important;--text:#f4f0fb!important;--accent:#9b72f2!important;--accent2:#7c3aed!important}
+html[data-theme="dark"] body{background:#0b0c10!important;color:#f4f0fb!important}
+html[data-theme="dark"] header,html[data-theme="dark"] .panel,html[data-theme="dark"] article,html[data-theme="dark"] .login{background:#14131b!important;border-color:#332b42!important;color:#f4f0fb!important}
+html[data-theme="dark"] .tabs button.on{background:#6d28d9!important}
