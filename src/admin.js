@@ -49,7 +49,7 @@
     currentRole = data.role;
     $('login').hidden = true; $('app').hidden = false;
     $('who').textContent = (data.phone || currentUser.email || '') + ' · ' + (data.display_name || data.role);
-    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts'] : ['orders','tickets'];
+    const allowedTabs = currentRole === 'owner' ? ['orders','products','tickets','customers','settings','staff','discounts','dns'] : ['orders','tickets'];
     document.querySelectorAll('[data-tab]').forEach(button => { button.hidden = !allowedTabs.includes(button.dataset.tab); });
     document.querySelectorAll('[data-panel]').forEach(panel => { panel.hidden = !allowedTabs.includes(panel.dataset.panel); });
     if (currentRole === 'owner') {
@@ -93,7 +93,7 @@
     });
   }
   async function loadProducts() {
-    const {data,error}=await sb.from('products').select('*').in('category',['کانفیگ V2Ray','اشتراک اینترنت','سرویس DNS','خدمات شبکه']).order('id');
+    const {data,error}=await sb.from('products').select('*').in('category',['کانفیگ V2Ray','اشتراک اینترنت','سرویس DNS','اشتراک پریمیوم','خدمات شبکه']).order('id');
     if(error)return msg('خطا در دریافت محصولات: '+error.message,true);
     $('products').innerHTML=(data||[]).map(p=>'<tr><td>'+p.id+'</td><td><input data-p-name="'+p.id+'" value="'+esc(p.name)+'"></td><td><input data-p-desc="'+p.id+'" value="'+esc(p.description)+'"></td><td><select data-p-category="'+p.id+'"><option value="کانفیگ V2Ray" '+(p.category==='کانفیگ V2Ray'?'selected':'')+'>کانفیگ V2Ray</option><option value="اشتراک اینترنت" '+(p.category==='اشتراک اینترنت'?'selected':'')+'>اشتراک اینترنت</option><option value="سرویس DNS" '+(p.category==='سرویس DNS'?'selected':'')+'>سرویس DNS</option><option value="خدمات شبکه" '+(p.category==='خدمات شبکه'?'selected':'')+'>خدمات شبکه</option></select></td><td><input data-p-price="'+p.id+'" type="number" min="0" value="'+p.price+'"></td><td><input data-p-image="'+p.id+'" value="'+esc(p.image_url||'')+'" placeholder="https://..."></td><td><input data-p-active="'+p.id+'" type="checkbox" '+(p.active?'checked':'')+'></td><td><label class="status-toggle"><input data-p-available="'+p.id+'" type="checkbox" '+(p.available!==false?'checked':'')+'><span>'+(p.available!==false?'موجود':'ناموجود')+'</span></label></td><td><button data-p-save="'+p.id+'">ذخیره</button> <button data-p-delete="'+p.id+'" class="danger">غیرفعال</button></td></tr>').join('') || '<tr><td colspan="9">محصولی ثبت نشده است.</td></tr>';
     document.querySelectorAll('[data-p-save]').forEach(b=>b.onclick=async()=>{
