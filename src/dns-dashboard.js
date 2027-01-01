@@ -113,6 +113,7 @@
     return;
   }
   window.BMX_DNS_USER_ID = session.user.id;
+  const dnsCard = document.getElementById('dns-card'); if (dnsCard) dnsCard.hidden = false;
   const [servicesResult, ipResult] = await Promise.all([
     client.from('dns_services').select('id,plan_name,primary_dns,secondary_dns,status,expires_at,notes,created_at').eq('customer_id', session.user.id).order('created_at', { ascending: false }),
     client.from('dns_ip_registrations').select('ip_address,updated_at').eq('customer_id', session.user.id).maybeSingle()
