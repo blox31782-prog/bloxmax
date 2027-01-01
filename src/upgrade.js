@@ -1,7 +1,7 @@
-/* BLOXYMAX customer account, checkout and order tracking. */
+/* BLOXIMAX customer accounts, digital-service checkout and order delivery. */
 (function () {
   'use strict';
-  const cfg = window.BLOXYMAX_CONFIG || {};
+  const cfg = window.BLOXIMAX_CONFIG || {};
   const $ = (id) => document.getElementById(id);
   const say = (id, message, error) => {
     const el = $(id);
@@ -48,7 +48,7 @@
   document.head.insertAdjacentHTML('beforeend', css);
   document.body.insertAdjacentHTML('beforeend',
     '<div class="bm-modal" id="bm-auth"><div class="bm-card">' +
-      '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXYMAX ACCOUNT</div>' +
+      '<button class="bm-close" data-close="bm-auth">×</button><div class="bm-tag">BLOXIMAX ACCOUNT</div>' +
       '<h2>حساب کاربری</h2><div class="bm-auth-tabs"><button type="button" id="bm-tab-signup" class="active">ساخت حساب</button><button type="button" id="bm-tab-login">ورود</button></div>' +
       '<div id="bm-signup-panel"><p>نام، نام خانوادگی، شماره تلفن و رمز عبور را وارد کن.</p>' +
       '<label>نام</label><input id="bm-first-name" maxlength="60" autocomplete="given-name" placeholder="نام">' +
@@ -65,9 +65,8 @@
     '<div class="bm-modal" id="bm-order-confirm"><div class="bm-card bm-confirm"><div class="bm-confirm-icon">✓</div><div class="bm-tag">BLOXIMAX ORDER</div><h2>سفارش شما ثبت شد</h2><p>رسید پرداخت شما با موفقیت ارسال شد و سفارش در حال بررسی و پیگیری است. پس از تأیید رسید توسط مدیریت، وضعیت سفارش به‌روزرسانی می‌شود.</p><div class="bm-payinfo" id="bm-confirm-order-id"></div><p class="bm-note bm-success">برای مشاهده آخرین وضعیت، به بخش سفارش‌های من در حساب کاربری مراجعه کن.</p><button class="bm-btn" id="bm-confirm-done">متوجه شدم</button></div></div>' +
     '<div class="bm-modal" id="bm-checkout"><div class="bm-card">' +
       '<button class="bm-close" data-close="bm-checkout">×</button><div class="bm-tag">ORDER CHECKOUT</div><h2>ثبت سفارش و ارسال رسید</h2>' +
-      '<p>اطلاعات تماس و نام کاربری بازی را وارد کن؛ مبلغ سفارش از فهرست قیمت معتبر فروشگاه محاسبه می‌شود.</p>' +
+      '<p>شماره تماس و توضیحات لازم برای تحویل سرویس را وارد کن؛ مبلغ سفارش از فهرست قیمت فروشگاه محاسبه می‌شود.</p>' +
       '<div class="bm-payinfo" id="bm-payment-info">در حال دریافت اطلاعات پرداخت…</div>' +
-      '<label>نام کاربری Roblox</label><input id="bm-roblox" maxlength="64" placeholder="نام کاربری دقیق">' +
       '<label>شماره تماس</label><input id="bm-phone" inputmode="tel" maxlength="30" placeholder="شماره تماس">' +
       '<label>توضیحات سفارش (اختیاری)</label><textarea id="bm-details" rows="3" maxlength="1000" placeholder="توضیحات لازم برای انجام خدمت"></textarea>' +
       '<label>تصویر رسید پرداخت (JPG، PNG یا WebP؛ حداکثر ۵ مگابایت)</label><input id="bm-receipt" type="file" accept="image/jpeg,image/png,image/webp">' +
@@ -158,95 +157,73 @@
     const result = await sb.from('store_settings').select('payment_card_number,payment_card_holder,payment_note,support_contact').eq('id', 1).maybeSingle();
     if (!result.error) settings = result.data;
   }
-  const productImageById = {
-    1:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Buddha_Fruit.png',
-    2:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dark_Fruit.png',
-    3:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Control_Fruit.png',
-    4:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Blizzard_Fruit.png',
-    5:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Bomb_Fruit.png',
-    6:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Creation_Fruit.png',
-    7:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_West.png',
-    8:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dragon_East.png',
-    9:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Kitsune_Fruit.png',
-    10:'https://static.wikia.nocookie.net/roblox-blox-piece/images/2/2f/Magnet_Fruit.png/revision/latest/scale-to-width-down/268?cb=20260905110645',
-    11:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Tiger_Fruit.png',
-    12:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Yeti_Fruit.png',
-    13:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Lightning_Fruit.png',
-    14:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gas_Fruit.png',
-    15:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Dough_Fruit.png',
-    16:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Pain_Fruit.png',
-    17:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/T-Rex_Fruit.png',
-    18:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Gravity_Fruit.png',
-    19:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Mammoth_Fruit.png',
-    20:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spirit_Fruit.png',
-    21:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Shadow_Fruit.png',
-    22:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Portal_Fruit.png',
-    23:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Phoenix_Fruit.png',
-    24:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sound_Fruit.png',
-    25:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spider_Fruit.png',
-    26:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Love_Fruit.png',
-    27:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Magma_Fruit.png',
-    28:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Quake_Fruit.png',
-    29:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Diamond_Fruit.png',
-    30:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Light_Fruit.png',
-    31:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ghost_Fruit.png',
-    32:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Eagle_Fruit.png',
-    33:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Rubber_Fruit.png',
-    34:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Ice_Fruit.png',
-    35:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Sand_Fruit.png',
-    36:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Flame_Fruit.png',
-    37:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spike_Fruit.png',
-    38:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Smoke_Fruit.png',
-    39:'https://raw.githubusercontent.com/blackxscripts/blox-fruits/main/Spring_Fruit.png'
+  const colors = {
+    'کانفیگ V2Ray':'#2563eb',
+    'اشتراک اینترنت':'#7c3aed',
+    'سرویس DNS':'#0891b2',
+    'خدمات شبکه':'#0f766e'
   };
+  function networkIcon(category) {
+    const icons = {'کانفیگ V2Ray':'⇄','اشتراک اینترنت':'∞','سرویس DNS':'DNS','خدمات شبکه':'⚙'};
+    const label = icons[category] || 'NET';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dbeafe"/><stop offset="1" stop-color="#ede9fe"/></linearGradient></defs><rect width="160" height="160" rx="26" fill="url(#g)"/><circle cx="80" cy="80" r="53" fill="#fff" opacity=".72"/><text x="80" y="96" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+(label==='DNS'?29:58)+'" font-weight="700" fill="#245cb2">'+label+'</text></svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  }
   async function loadCatalog() {
     if (typeof P === 'undefined') return;
     const result = await sb.from('products').select('id,name,description,category,price,active,available,image_url').eq('active', true).order('id');
-    if (result.error || !result.data) return;
-    const activeIds = new Set();
-    const colors = { 'معمولی':'#6b7280', 'نادر':'#2f6bff', 'افسانه‌ای':'#e0a100' };
-    const placeholder = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"><rect width="160" height="160" rx="24" fill="#eee8ff"/><text x="80" y="100" text-anchor="middle" font-size="76">🍍</text></svg>');
-    result.data.forEach(function (row) {
-      activeIds.add(Number(row.id));
-      let item = P.find(function (p) { return Number(p.id) === Number(row.id); });
-      if (!item) {
-        item = { id:Number(row.id), n:row.name, en:row.name, c:row.category || 'معمولی', col:colors[row.category] || colors['معمولی'], pr:Number(row.price), old:0, im:placeholder };
-        P.push(item);
-      }
-      item.n = row.name;
-      item.description = row.description || '';
-      item.available = row.available !== false;
-      item.pr = Number(row.price);
-      item.c = row.category || 'معمولی';
-      item.col = colors[item.c] || colors['معمولی'];
-      item.im = row.image_url && /^https:\/\//i.test(row.image_url) ? row.image_url : (productImageById[Number(row.id)] || item.im || placeholder);
-    });
-    P.splice(0, P.length, ...P.filter(function (p) { return activeIds.has(Number(p.id)); }));
-    const safeShow = function () {
-      const q = $('q').value.trim().toLowerCase();
-      const matches = P.filter(function (p) {
-        return (p.c === 'خدمات' || cat === 'همه' || p.c === cat) && (p.n.toLowerCase().includes(q) || String(p.en || '').toLowerCase().includes(q));
+    if (result.error || !result.data) {
+      const grid=$('g');
+      if(grid)grid.innerHTML='<div class="empty">دریافت پلن‌ها ناموفق بود. اتصال فروشگاه را بررسی کنید.</div>';
+      console.warn('BLOXIMAX catalog load failed:',result.error);
+      return;
+    }
+    P.splice(0,P.length);
+    result.data.forEach(function(row) {
+      const category=row.category || 'کانفیگ V2Ray';
+      const image=row.image_url && /^https:\/\//i.test(row.image_url) ? row.image_url : networkIcon(category);
+      P.push({
+        id:Number(row.id), n:String(row.name||''), en:String(row.name||''),
+        c:category, col:colors[category]||'#2563eb', pr:Number(row.price||0),
+        old:0, im:image, description:String(row.description||''),
+        available:row.available!==false
       });
-      const fruitList = matches.filter(function (p) { return p.c !== 'خدمات'; });
-      const serviceList = matches.filter(function (p) { return p.c === 'خدمات'; });
-      const card = function (p, service) {
-        const image = (String(p.im).startsWith('https://') || String(p.im).startsWith('data:image/png;base64,') || String(p.im).startsWith('data:image/svg+xml')) ? p.im : placeholder;
-        return '<div class="p">' + (service ? '' : '<div class="im"><img src="' + image + '" alt="' + escapeHtml(p.n) + '" loading="lazy" decoding="async"></div>') +
-          '<h3>' + escapeHtml(p.n) + '</h3>' + (service ? '' : '<small>' + escapeHtml(p.en || '') + '</small>') +
-          (service ? '' : '<span class="tag" style="background:' + (colors[p.c] || colors['معمولی']) + '">' + escapeHtml(p.c) + '</span>') +
-          '<small class="product-desc">' + escapeHtml(p.description || '') + '</small>' +
-          '<span class="stock ' + (p.available===false?'out':'in') + '">' + (p.available===false?'ناموجود':'موجود') + '</span>' +
-          '<div class="price">' + T(p.pr) + (p.old ? '<s>' + fa(p.old) + '</s>' : '') + '</div>' +
-          '<button class="add" data-i="' + Number(p.id) + '" ' + (p.available===false?'disabled':'') + '>' + (p.available===false?'ناموجود':'افزودن به سبد') + '</button></div>';
+    });
+    const chipRoot=$('chips');
+    if(chipRoot){
+      const cats=['همه'].concat([...new Set(P.map(p=>p.c))]);
+      chipRoot.innerHTML=cats.map((name,i)=>'<button type="button" class="chip'+(i===0?' on':'')+'">'+escapeHtml(name)+'</button>').join('');
+      chipRoot.onclick=function(e){
+        const button=e.target.closest('.chip');
+        if(!button)return;
+        cat=button.textContent;
+        [...chipRoot.children].forEach(b=>b.classList.toggle('on',b===button));
+        safeShow();
       };
-      $('g').innerHTML = fruitList.map(function (p) { return card(p, false); }).join('') || '<div class="empty">میوه‌ای پیدا نشد.</div>';
-      const serviceGrid = $('services-g');
-      if (serviceGrid) serviceGrid.innerHTML = serviceList.map(function (p) { return card(p, true); }).join('') || '<div class="empty">خدمتی پیدا نشد.</div>';
+    }
+    const safeShow=function(){
+      const q=$('q')?$('q').value.trim().toLowerCase():'';
+      const matches=P.filter(function(p){
+        return (cat==='همه'||p.c===cat) &&
+          (p.n.toLowerCase().includes(q)||p.c.toLowerCase().includes(q)||p.description.toLowerCase().includes(q));
+      });
+      const card=function(p){
+        const image=(String(p.im).startsWith('https://')||String(p.im).startsWith('data:image/'))?p.im:networkIcon(p.c);
+        return '<div class="p"><div class="im"><img src="'+escapeHtml(image)+'" alt="'+escapeHtml(p.n)+'" loading="lazy" decoding="async"></div>'+
+          '<span class="tag" style="background:'+(colors[p.c]||'#2563eb')+'">'+escapeHtml(p.c)+'</span>'+
+          '<h3>'+escapeHtml(p.n)+'</h3>'+
+          '<small class="product-desc">'+escapeHtml(p.description||'برای این محصول هنوز توضیحی ثبت نشده است.')+'</small>'+
+          '<span class="stock '+(p.available===false?'out':'in')+'">'+(p.available===false?'ناموجود':'موجود')+'</span>'+
+          '<div class="price">'+T(p.pr)+'</div>'+
+          '<button class="add" data-i="'+Number(p.id)+'" '+(p.available===false?'disabled':'')+'>'+(p.available===false?'ناموجود':'افزودن به سبد')+'</button></div>';
+      };
+      const grid=$('g');
+      if(grid)grid.innerHTML=matches.map(card).join('')||'<div class="empty">در این دسته هنوز پلن فعالی ثبت نشده است.</div>';
     };
-    show = safeShow;
-    $('q').oninput = safeShow;
+    if(typeof show==='function')show=safeShow;
+    if($('q'))$('q').oninput=safeShow;
     safeShow();
-    if (typeof draw === 'function') draw();
+    if(typeof draw==='function')draw();
   }
   function paymentInfo() {
     const el = $('bm-payment-info');
@@ -325,7 +302,7 @@
       if (!session) {
         pendingProduct = button.dataset.i;
         showAuth('login');
-        say('bm-auth-note', 'پس از ورود، خدمت انتخابی به سبد خرید اضافه می‌شود.');
+        say('bm-auth-note', 'پس از ورود، سرویس انتخابی به سبد خرید اضافه می‌شود.');
         return;
       }
       if (typeof originalGrid === 'function') originalGrid.call($('g'), e);
@@ -336,7 +313,7 @@
       if (!Object.keys(typeof cart !== 'undefined' ? cart : {}).length) return toastSafe('سبد خرید خالی است');
       // Always take the customer to the dedicated checkout page first.
       if (!location.pathname.toLowerCase().endsWith('/checkout.html')) {
-        try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart: cart, discount: (typeof discountApplied !== 'undefined' ? discountApplied : null)})); }
+        try { localStorage.setItem('bloxmax-network-cart-v1', JSON.stringify({cart: cart, discount: (typeof discountApplied !== 'undefined' ? discountApplied : null)})); }
         catch (e) { return toastSafe('ذخیره سبد خرید ممکن نشد؛ فضای مرورگر را بررسی کن.'); }
         location.href = 'checkout.html';
         return;
@@ -351,10 +328,9 @@
     };
   }
   $('bm-submit-order').onclick = async function () {
-    const username = $('bm-roblox').value.trim();
     const phone = $('bm-phone').value.trim();
     const file = $('bm-receipt').files[0];
-    if (!username || !phone || !file) return say('bm-order-note', 'نام کاربری، شماره تماس و تصویر رسید الزامی است.', true);
+    if (!phone || !file) return say('bm-order-note', 'شماره تماس و تصویر رسید الزامی است.', true);
     if (!['image/jpeg','image/png','image/webp'].includes(file.type)) return say('bm-order-note', 'فقط تصویر JPG، PNG یا WebP مجاز است.', true);
     if (file.size > 5 * 1024 * 1024) return say('bm-order-note', 'حجم رسید باید کمتر از ۵ مگابایت باشد.', true);
     const btn = $('bm-submit-order');
@@ -369,7 +345,7 @@
       const products = ids.map(function (id) {
         const p = typeof P !== 'undefined' && P.find(function (item) { return String(item.id) === String(id); });
         if (!p) throw new Error('یکی از محصولات سبد خرید پیدا نشد.');
-        if (p.available === false) throw new Error('یکی از میوه‌های سبد خرید ناموجود شده است؛ آن را از سبد حذف کن.');
+        if (p.available === false) throw new Error('یکی از پلن‌های سبد خرید ناموجود شده است؛ آن را از سبد حذف کن.');
         return { product_id: String(p.id), product_name: p.n, quantity: Number(cartObject[id]), unit_price: Number(p.pr) };
       });
       const subtotal = products.reduce(function (sum, item) { return sum + item.quantity * item.unit_price; }, 0);
@@ -390,7 +366,7 @@
         id: orderId,
         customer_id: user.id,
         customer_email: user.email,
-        roblox_username: username,
+        roblox_username: null,
         phone: phone,
         customer_notes: $('bm-details').value.trim(),
         items: products,
@@ -438,7 +414,6 @@
     session = result.data.session;
     if (session) {
       await Promise.all([loadSettings(), loadCatalog()]);
-      sb.from('profiles').select('username').eq('id',session.user.id).maybeSingle().then(function(r){if(r.data&&r.data.username&&$('bm-roblox')&&!$('bm-roblox').value.trim())$('bm-roblox').value=r.data.username;});
       if (location.pathname.toLowerCase().endsWith('/checkout.html')) {
         if (settings && settings.payment_card_number && settings.payment_card_holder) {
           paymentInfo();
