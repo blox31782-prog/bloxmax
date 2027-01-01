@@ -1,0 +1,33 @@
+/* BLOXIMAX dark checkout palette, continuous with the DNS storefront. */
+:root{color-scheme:dark;--bg:#0b0c10;--paper:#14131b;--ink:#f4f0fb;--muted:#aaa2b8;--line:#332b42;--purple:#9b72f2;--blue:#8b5cf6;--green:#34d399;--shadow:0 18px 55px #0007}
+html,body{background:#0b0c10!important;color:#f4f0fb!important}
+body{background:radial-gradient(ellipse at 4% 2%,#7c3aed25,transparent 32%),radial-gradient(ellipse at 98% 90%,#4c1d9522,transparent 30%),#0b0c10!important}
+a{color:#c4b5fd!important}
+.top{background:#101016!important;border-bottom:1px solid #352943!important}
+.brand{color:#fff!important}.brand span{color:#b69aff!important}
+.back{color:#e8ddff!important;border-color:#5a4677!important;background:#1c1727}
+.heading small{color:#c4b5fd!important}.heading h1{color:#f8f5ff!important}.heading p{color:#aaa2b8!important}
+.steps{color:#c4b5fd!important}.steps span{background:#241b33!important;color:#ded1ff!important;border:1px solid #46345e}
+.panel,.login-card,.success,.form-panel{background:linear-gradient(145deg,#17151f,#111117)!important;border:1px solid #332b42!important;border-radius:18px!important;color:#f4f0fb!important;box-shadow:var(--shadow)!important}
+.panel h2,.panel h3,.title,.product-info b,.success h2{color:#f8f5ff!important}
+.panel p,.product-info small,.card-caption,.secure,.empty,.login-note{color:#aaa2b8!important}
+.field label{color:#d9d0e6!important}
+.input,textarea,.discount input, .form-panel input{background:#0d0b13!important;color:#f4f0fb!important;border:1px solid #403552!important;border-radius:11px!important}
+.input:focus,textarea:focus,.discount input:focus{border-color:#9b72f2!important;box-shadow:0 0 0 3px #8b5cf62b!important}
+.product-line{border-color:#383044!important}
+.product-icon{background:#211a2e!important;border:1px solid #493765!important}
+.quantity button{background:#211a2e!important;color:#e9ddff!important;border:1px solid #493765!important}
+.product-line>strong,.totals,.totalrow{color:#eee8fa!important}
+.totalrow{border-color:#342c40!important}.totalrow.final{color:#d6c7ff!important}
+.discount{background:#111019!important;border:1px solid #393047!important;border-radius:12px;padding:12px}
+.discount button,.copy-card{background:#6d28d9!important;color:#fff!important;border:0!important;border-radius:10px!important}
+.discount-state{color:#6ee7b7!important}
+.cardbox{background:linear-gradient(145deg,#211a30,#15121d)!important;border:1px solid #493765!important;color:#f3eaff!important;border-radius:15px!important}
+.card-caption{color:#c0b4d3!important}.card-number{color:#fff!important}.card-holder{color:#e2d7f0!important}
+.upload{background:#100e16!important;border:1px dashed #514064!important;border-radius:12px!important;color:#ddd2ed!important}
+.upload input{color:#eee8fa!important}.preview{border:1px solid #3b304b!important}
+.submit{background:linear-gradient(135deg,#9b72f2,#6d28d9)!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:0 9px 25px #7c3aed3b}
+.submit:disabled{opacity:.5}
+.notice{border-radius:10px}.notice.bad{background:#3a1825!important;color:#fda4af!important}.notice.good{background:#123729!important;color:#6ee7b7!important}
+.success .check{background:#123729!important;color:#6ee7b7!important}
+.order-id{background:#211a2e!important;border:1px solid #493765!important;color:#e8ddff!important}
