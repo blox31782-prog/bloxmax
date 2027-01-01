@@ -1,0 +1,31 @@
+/* Customer dashboard DNS portal — LagZero-style dark theme. */
+:root,html[data-theme="light"],html[data-theme="dark"]{color-scheme:dark;--bg:#0b0c10;--card:#14131b;--ink:#f4f0fb;--mut:#aaa2b8;--pu:#9b72f2;--line:#332b42}
+html,body{background:#0b0c10!important;color:#f4f0fb!important;font-family:Vazirmatn,Tahoma,sans-serif!important}
+.wrap{max-width:1040px!important;margin:28px auto!important}
+.card{background:linear-gradient(145deg,#17151f,#111117)!important;border:1px solid #332b42!important;border-radius:20px!important;color:#f4f0fb!important;box-shadow:0 16px 45px #0005!important}
+.brand{color:#c4b5fd!important;font-weight:900;letter-spacing:.4px}
+h1,h2,h3,strong{color:#f7f2ff}
+.muted,small{color:#aaa2b8!important}
+.item,.entry,.delivery-box{background:#1a1723!important;border:1px solid #392f49!important;color:#eee8fa!important;border-radius:14px!important}
+input,textarea,select{background:#0f0d15!important;color:#f4f0fb!important;border:1px solid #3b304c!important;border-radius:11px!important}
+.btn.primary,.primary{background:linear-gradient(135deg,#9b72f2,#6d28d9)!important;color:#fff!important;border:0!important}
+.btn.secondary,.secondary{background:#211a2e!important;color:#ded1ff!important;border:1px solid #493765!important}
+.dns-portal-card{border-color:#5b427d!important}
+.dns-portal-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dns-portal-head h2{margin:4px 0 0}
+.dns-icon{display:grid;place-items:center;width:62px;height:62px;border-radius:18px;background:linear-gradient(135deg,#9b72f2,#5b21b6);font-weight:900;letter-spacing:1px;box-shadow:0 8px 25px #7c3aed55}
+.dns-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:18px}
+.dns-service{margin:0!important;background:#0f0d15!important;border:1px solid #3b304c!important;border-radius:16px!important;padding:16px!important}
+.dns-service h3{margin:0;color:#f7f2ff}
+.dns-service-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dns-state{font-size:11px;border-radius:999px;padding:4px 10px;background:#30213f;color:#d9c5ff;font-weight:800}
+.dns-state.active{background:#123729;color:#6ee7b7}.dns-state.expired,.dns-state.suspended{background:#3c1c29;color:#fda4af}
+.dns-value-row{display:grid;grid-template-columns:105px minmax(0,1fr) auto;align-items:center;gap:8px;margin-top:10px}
+.dns-value-row code,.dns-ip-current code{direction:ltr;text-align:left;overflow-wrap:anywhere;background:#201b2a;color:#d9c5ff;border:1px solid #45365a;border-radius:8px;padding:8px}
+.dns-ip-box{margin-top:22px;padding:18px;border-radius:16px;background:#121019;border:1px solid #3a304a}
+.dns-ip-box h3{margin:0 0 5px}
+.dns-ip-box label{display:block;margin-top:14px}
+.dns-ip-current{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.dns-ip-box .actions{margin-top:10px}
+.dns-success{color:#6ee7b7!important}.dns-error{color:#fda4af!important}
+@media(max-width:600px){.wrap{margin:12px auto!important;padding:10px!important}.card{padding:16px!important}.dns-value-row{grid-template-columns:1fr auto}.dns-value-row b{grid-column:1/-1}.dns-portal-head{align-items:flex-start}}
