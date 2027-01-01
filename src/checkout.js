@@ -9,7 +9,7 @@
   const setBusy = (busy) => { $('submit-order').disabled = busy; $('submit-order').textContent = busy ? 'در حال ثبت سفارش…' : 'ثبت سفارش و ارسال رسید'; };
   let db = null, user = null, products = [], cart = {}, discount = null, discountAmount = 0, settings = null;
   try {
-    const saved = JSON.parse(localStorage.getItem('bloxmax-cart-v1') || '{}');
+    const saved = JSON.parse(localStorage.getItem('bloxmax-network-cart-v1') || '{}');
     cart = saved && saved.cart && typeof saved.cart === 'object' ? saved.cart : {};
     discount = saved && saved.discount ? saved.discount : null;
   } catch (_) { cart = {}; discount = null; }
@@ -23,7 +23,7 @@
     return p;
   }
   function loginEmail(phone) { return 'p' + phone.replace(/\D/g, '') + '@bloxmax.invalid'; }
-  function saveCart() { try { localStorage.setItem('bloxmax-cart-v1', JSON.stringify({cart, discount})); } catch (_) {} }
+  function saveCart() { try { localStorage.setItem('bloxmax-network-cart-v1', JSON.stringify({cart, discount})); } catch (_) {} }
   function subtotal() { return Object.keys(cart).reduce((sum,id) => { const p=products.find(x=>String(x.id)===String(id)); return sum + (p ? p.price * Number(cart[id] || 0) : 0); }, 0); }
   function calcDiscount() {
     const sub = subtotal();
@@ -129,8 +129,8 @@
   $('checkout-form').addEventListener('submit', async e => {
     e.preventDefault();status('');
     if(!user){showLogin(true);return;}
-    const username=$('roblox').value.trim(), phone=$('phone').value.trim(), file=$('receipt').files[0];
-    if(!username||!phone||!file)return status('نام کاربری روبلاکس، شماره تماس و تصویر رسید را کامل کن.',true);
+    const phone=$('phone').value.trim(), file=$('receipt').files[0];
+    if(!phone||!file)return status('شماره تماس و تصویر رسید را کامل کن.',true);
     if(!settings||!settings.payment_card_number||!settings.payment_card_holder)return status('اطلاعات کارت فروشگاه هنوز تنظیم نشده است.',true);
     if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)return status('تصویر رسید باید JPG، PNG یا WebP و حداکثر ۵ مگابایت باشد.',true);
     const ids=Object.keys(cart).filter(id=>Number(cart[id])>0);
@@ -148,11 +148,11 @@
       path=fresh.data.user.id+'/'+orderId+'/'+Date.now()+'-'+safeName;
       const up=await db.storage.from('payment-receipts').upload(path,file,{upsert:false,contentType:file.type});
       if(up.error)throw up.error;
-      const row={id:orderId,customer_id:fresh.data.user.id,customer_email:fresh.data.user.email,roblox_username:username,phone,customer_notes:$('details').value.trim(),items,total_amount:total,status:'awaiting_review',discount_code:discount?discount.code:null,discount_amount:disc,receipt_path:path};
+      const row={id:orderId,customer_id:fresh.data.user.id,customer_email:fresh.data.user.email,roblox_username:null,phone,customer_notes:$('details').value.trim(),items,total_amount:total,status:'awaiting_review',discount_code:discount?discount.code:null,discount_amount:disc,receipt_path:path};
       const ins=await db.from('orders').insert(row);
       if(ins.error){await db.storage.from('payment-receipts').remove([path]);path=null;throw ins.error;}
       db.functions.invoke('telegram-notify',{body:{type:'order',id:orderId}}).then(({error})=>{if(error)console.warn('Order notification failed',error);}).catch(err=>console.warn('Order notification failed',err));
-      cart={};discount=null;localStorage.removeItem('bloxmax-cart-v1');
+      cart={};discount=null;localStorage.removeItem('bloxmax-network-cart-v1');
       $('checkout-layout').hidden=true;$('success-card').hidden=false;
       $('success-id').textContent=orderId;$('success-total').textContent=toman(total);
       window.scrollTo({top:0,behavior:'smooth'});
