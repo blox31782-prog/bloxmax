@@ -104,3 +104,7 @@ header, .dashhead, .section-heading, .staff-add, .staff-toolbar{min-width:0}
  .dashhead h1{font-size:18px}
  header b{font-size:18px}
 }
+
+/* Network-service order delivery field */
+td textarea{min-width:260px;min-height:68px;margin:0;padding:8px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--text);font:12px/1.7 Vazirmatn,Tahoma,sans-serif;resize:vertical}
+html[data-theme="dark"] td textarea{background:#0d1a2c;color:#edf5ff;border-color:#38516f}
