@@ -1,0 +1,92 @@
+/* BLOXIMAX LagZero-inspired dark DNS storefront. */
+:root,html[data-theme="light"],html[data-theme="dark"]{
+ color-scheme:dark;--bg:#0b0c10;--card:#13151d;--ink:#f4f1fb;--mut:#a49db3;
+ --pu:#8b5cf6;--or:#a78bfa;--bl:#9b7bff;--line:#292633;--safe-t:env(safe-area-inset-top,0px)
+}
+html{background:#0b0c10;color-scheme:dark!important}
+body{background:radial-gradient(ellipse at 50% -20%,#6f42c122,transparent 42%),radial-gradient(ellipse at 100% 50%,#25144235,transparent 35%),#0b0c10!important;color:#f4f1fb!important;font-family:Vazirmatn,Tahoma,sans-serif!important}
+header{background:rgba(11,12,16,.9)!important;border-bottom:1px solid #292633!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+header .w{min-height:70px}
+.brand{color:#f8f5ff!important;font-size:21px;font-weight:900;letter-spacing:-.4px}
+.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a78bfa,#6d28d9);color:#fff;box-shadow:0 7px 26px #8b5cf644;font-size:14px}
+nav a{color:#b5aec5!important;font-weight:600;transition:color .2s}nav a:hover{color:#c4b5fd!important}
+.accountbtn{background:#181622!important;color:#e8ddff!important;border:1px solid #44365e!important;border-radius:11px!important;font-weight:800}
+.accountbtn:hover{background:#291c42!important;border-color:#8b5cf6!important}
+.cartbtn{background:linear-gradient(135deg,#8b5cf6,#6d28d9)!important;color:#fff!important;border-radius:11px!important;box-shadow:0 8px 24px #8b5cf633}
+.cartbtn b{background:#fff!important;color:#5b21b6!important}
+.hero{position:relative;overflow:hidden;padding:76px 0 82px!important;background:radial-gradient(ellipse at 78% 44%,#6d28d94a,transparent 36%),linear-gradient(125deg,#0b0c10 10%,#171124 62%,#0d0c13)!important;border-bottom:1px solid #302641}
+.hero:before{content:"";position:absolute;width:460px;height:460px;left:-130px;top:-240px;border-radius:50%;border:1px solid #a78bfa28;box-shadow:0 0 0 45px #a78bfa08,0 0 0 95px #a78bfa05;pointer-events:none}
+.hero .w{position:relative;z-index:1;grid-template-columns:1.2fr .9fr!important;gap:52px!important}
+.hero .eyebrow,.section-kicker,.dns-kicker{color:#b59aff!important;font-size:11px;letter-spacing:2.5px;font-weight:900}
+.hero h1{color:#fff;font-size:clamp(30px,4.6vw,52px)!important;line-height:1.45!important;font-weight:900!important;letter-spacing:-1.2px}
+.hero p{color:#c5bed1!important;line-height:2.1!important;font-size:15px!important;max-width:58ch}
+.cta{background:linear-gradient(135deg,#a78bfa,#7c3aed)!important;color:#fff!important;border-radius:12px!important;padding:12px 24px!important;box-shadow:0 10px 28px #8b5cf63a}
+.hero-link{color:#d6c8ff!important;font-weight:700}
+.hero-meta{color:#b9b2c5!important}
+.network-visual{background:radial-gradient(circle,#301d4a 0,#181324 43%,#101016 72%)!important;border:1px solid #4a3766!important;border-radius:30px!important;box-shadow:0 20px 90px #0008,inset 0 0 55px #8b5cf61a!important}
+.network-orbit{border-color:#a78bfa45!important}
+.network-core{background:linear-gradient(145deg,#9b74ff,#5b21b6)!important;box-shadow:0 0 55px #8b5cf680!important;color:#fff!important}
+.network-pill{background:#171421!important;border:1px solid #5a447c!important;color:#eee8ff!important;box-shadow:0 9px 24px #0007}
+.intro-strip{background:#15131c!important;border:1px solid #342943!important;border-radius:18px!important;color:#eee9f8!important;box-shadow:0 15px 45px #0005!important}
+.intro-strip span,.device-tags span{color:#c7bdd8!important}
+.device-tags span{background:#201a2c!important;border:1px solid #413354!important;border-radius:99px}
+.content-section{max-width:1120px;margin:0 auto;padding:52px 20px!important}
+.content-section h2{color:#f7f3ff!important;font-size:clamp(24px,3vw,34px)!important;font-weight:900!important;letter-spacing:-.6px;margin:9px 0 12px!important}
+.section-lead{color:#b4adbf!important;line-height:2!important;max-width:72ch}
+.device-card,.feature-card,.steps>div,.guide-grid details,.faq-section details,.plan-type-grid article{
+ background:linear-gradient(145deg,#17151f,#111118)!important;border:1px solid #30283d!important;border-radius:18px!important;color:#f4f1fb!important;box-shadow:0 14px 38px #0003!important;transition:transform .2s,border-color .2s,box-shadow .2s
+}
+.device-card:hover,.plan-type-grid article:hover{transform:translateY(-4px);border-color:#7656aa!important;box-shadow:0 18px 46px #6d28d922!important}
+.device-card h3,.steps b,.plan-type-grid h3{color:#f8f5ff!important;font-weight:800}
+.device-card p,.steps p,.guide-grid li,.plan-type-grid p{color:#b6afc2!important}
+.device-icon{background:#241a35!important;border:1px solid #45335e!important}
+.steps>div{padding:22px!important;position:relative;overflow:hidden}
+.steps i{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#2a1d40;color:#c4b5fd;font-style:normal;font-weight:900;margin-bottom:12px}
+.guide-grid details,.faq-section details{padding:16px 20px!important;margin:0 0 10px!important}
+.guide-grid summary,.faq-section summary{color:#f0eaff!important;font-weight:800}
+.guide-grid details[open],.faq-section details[open]{border-color:#7c5bad!important;background:#1a1623!important}
+.guide-grid li::marker{color:#a78bfa}
+.plan-type-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+.plan-type-grid article{padding:24px}
+.plan-type-grid .premium-type{background:radial-gradient(ellipse at 100% 0,#6d28d92b,transparent 55%),linear-gradient(145deg,#1b1626,#111118)!important;border-color:#62468a!important}
+.plan-type-label{display:inline-block;color:#c4b5fd;font-size:11px;font-weight:900;letter-spacing:1.4px;background:#2b2040;border:1px solid #4d3a69;padding:5px 11px;border-radius:99px}
+.plan-type-grid a{display:inline-block;color:#c4b5fd;font-weight:800;text-decoration:none;margin-top:10px}
+.pricing-section{padding-top:42px!important}
+.tools input{background:#14131b!important;border:1px solid #342d40!important;color:#f3efff!important;border-radius:12px!important}
+.chip{background:#17151e!important;border:1px solid #393044!important;color:#c8bfd8!important}
+.chip.on{background:#6d28d9!important;border-color:#9b72ea!important;color:#fff!important}
+.grid .p{background:linear-gradient(145deg,#191721,#111117)!important;border:1px solid #30283e!important;border-radius:19px!important;padding:17px!important;box-shadow:0 14px 38px #0005!important;transition:transform .2s,border-color .2s}
+.grid .p:hover{transform:translateY(-5px);border-color:#7656a9!important}
+.p .im{background:radial-gradient(circle,#2b1c43,#15131d)!important;border:1px solid #342846}
+.p h3{color:#f7f2ff!important;font-weight:800}
+.p small,.product-desc{color:#b5adbf!important;line-height:1.9}
+.tag{background:#5b21b6!important}
+.price{color:#c4b5fd!important;font-size:20px!important}
+.add{background:linear-gradient(135deg,#9b72f2,#6d28d9)!important;color:white!important;border-radius:11px!important;padding:11px!important;box-shadow:0 8px 20px #7c3aed30}
+.stock.in{color:#6ee7b7!important}.stock.out{color:#fda4af!important}
+.empty,.catalog-note{color:#a69db2!important}
+footer{background:#101016!important;border-top:1px solid #292633!important;color:#a9a1b4!important}
+.dr{background:#13121a!important;border-left:1px solid #342a43!important;color:#f6f1ff!important}
+.dr input{background:#0c0b11!important;color:#f4f1fb!important;border-color:#393044!important}
+.row{border-color:#332c3c!important}.row button{background:#1c1925!important;color:#fff!important;border-color:#41364f!important}
+.tot{color:#eee8fa!important}.pay{background:#7c3aed!important}
+.x{color:#beb4d0!important}
+#bmx-help-launch,.bmx-help-head,.bmx-help-primary,.bmx-help-reply button{background:#7c3aed!important}
+#bmx-help-panel{background:#15131d!important;color:#f5f0ff!important;border-color:#3b2e50!important}
+.bmx-help-welcome,.bmx-help-recent button,.bmx-help-content input,.bmx-help-content textarea{background:#1a1723!important;color:#eee8fa!important;border-color:#3a304a!important}
+.bmx-help-label,.bmx-help-status{color:#b4a9c4!important}
+.bmx-help-msg.theirs{background:#201b2a!important;color:#f0eaff!important;border-color:#3a304a!important}
+.bmx-help-msg.mine{background:#6d28d9!important}
+.bmx-help-head small{color:#e6ddff!important}
+#theme-toggle{background:#201a2b!important;color:#f2eaff!important;border-color:#4b3b62!important}
+@media(max-width:720px){
+ .hero{padding:48px 0 58px!important}.hero .w{grid-template-columns:1fr!important;gap:28px!important}
+ .network-visual{min-height:310px}.content-section{padding:38px 16px!important}
+ .plan-type-grid{grid-template-columns:1fr}.steps{grid-template-columns:1fr}
+ .intro-strip{margin-top:16px!important;padding:14px!important}
+}
+@media(max-width:480px){
+ .hero h1{font-size:30px!important}.hero .pics img{max-width:80px}
+ .brand{font-size:17px!important}.network-visual{min-height:280px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))!important}
+}
