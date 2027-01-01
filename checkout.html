@@ -24,7 +24,20 @@ a{color:var(--purple);text-decoration:none}.top{background:#121b35;color:#fff;pa
 .login-card{max-width:480px;margin:40px auto}.login-card[hidden],.layout[hidden],.success[hidden]{display:none}.login-note{font-size:12px;color:#c03950;min-height:22px}.success{text-align:center;max-width:620px;margin:38px auto}.check{width:66px;height:66px;border-radius:50%;background:#e5f8f0;color:var(--green);display:grid;place-items:center;font-size:34px;margin:0 auto 15px}.order-id{background:#f4f3ff;border-radius:12px;padding:12px;font-weight:900;margin:15px 0}
 @media(max-width:760px){.wrap{padding:22px 13px 40px}.layout{grid-template-columns:1fr;gap:14px}.aside{order:0}.form-panel{order:1}.panel{padding:17px}.top{padding:15px 16px}.brand{font-size:18px}.product-line{gap:7px}.product-line>strong{font-size:11px}.quantity{gap:4px}}
 </style>
-</head>
+<style id="bloximax-checkout-dark-theme">
+:root{--bg:#0b0d14;--paper:#131722;--ink:#f3f4fb;--muted:#a2a8ba;--line:#2b3040;--purple:#b28aff;--blue:#965be9;--green:#48c99a;--shadow:0 18px 55px #0005;color-scheme:dark}
+body{background:radial-gradient(ellipse at 4% 2%,#8952e622,transparent 32%),radial-gradient(ellipse at 98% 90%,#314a8b22,transparent 28%),var(--bg);color:var(--ink)}
+.top{background:#0d1019;border-bottom:1px solid #292d3b}.brand{color:#f5efff}.brand span{color:#bd9cff}.back{color:#e6dcff;border-color:#ffffff30}
+.heading small{color:#bd9cff}.heading p{color:var(--muted)}
+.steps{color:#d0baff}.steps span{background:#281c40;color:#e5d5ff}.steps i{background:#3c3152}
+.panel,.aside{background:#131722;border-color:#2d3242;box-shadow:0 18px 55px #0004;color:var(--ink)}
+.panel h2,.panel h3,.title{color:#f4efff}
+input,textarea,select{background:#0d111c!important;border-color:#34394d!important;color:#f3f4fb!important}
+input::placeholder,textarea::placeholder{color:#818ba2}
+button.submit,.submit{background:linear-gradient(110deg,#8952e6,#b276ff);color:white}
+.notice,.helper,.muted{color:#a2a8ba}
+.order-id{background:#1b2030;border-color:#34394d;color:#f3f4fb}
+</style></head>
 <body>
 <header class="top"><div class="topin"><div class="brand">BLOXI<span>MAX</span></div><a class="back" href="index.html">← بازگشت به فروشگاه</a></div></header>
 <main class="wrap">
@@ -41,5 +54,5 @@ a{color:var(--purple);text-decoration:none}.top{background:#121b35;color:#fff;pa
 </div>
 <section class="panel success" id="success-card" hidden><div class="check">✓</div><h2>سفارش با موفقیت ثبت شد</h2><p style="color:#75809a">رسید پرداخت دریافت شد. سفارش برای بررسی به پنل مدیریت ارسال شد و پس از تأیید، وضعیت آن به‌روزرسانی می‌شود.</p><div class="order-id">کد سفارش: <span id="success-id"></span></div><p>مبلغ ثبت‌شده: <b id="success-total"></b></p><button class="submit" id="back-store" type="button">بازگشت به فروشگاه</button></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="src/config.js"></script><script src="src/checkout.js?v=network-store-20270101"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="src/config.js"></script><script src="src/checkout.js?v=network-store-dark-20270101"></script>
 </body></html>
