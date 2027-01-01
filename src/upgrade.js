@@ -385,7 +385,7 @@
         .catch((error) => console.warn('Order notification failed:', error));
       cart = {};
       if (typeof discountApplied !== 'undefined') discountApplied = null;
-      try { localStorage.removeItem('bloxmax-cart-v1'); } catch (e) {}
+      try { localStorage.removeItem('bloxmax-network-cart-v1'); } catch (e) {}
       if ($('discount-input')) $('discount-input').value = '';
       if (typeof draw === 'function') draw();
       $('bm-receipt').value = '';
