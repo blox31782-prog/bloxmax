@@ -35,6 +35,7 @@ create table if not exists public.products (
   image_url text not null default '',
   price bigint not null default 0 check (price >= 0),
   active boolean not null default true,
+  available boolean not null default true,
   created_at timestamptz not null default now()
 );
 create table if not exists public.orders (
